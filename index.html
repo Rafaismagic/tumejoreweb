@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TuMejorWeb · v1.5.0</title>
+    <title>TuMejorWeb · v1.5.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link id="dynamic-favicon" rel="icon" type="image/png" href="assets/icono.png">
@@ -185,7 +185,7 @@
 
                 <button onclick="openChangelogModal()" title="Ver historial de versiones" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono-digital font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 transition cursor-pointer shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="nav-version-badge">v1.5.0</span>
+                    <span id="nav-version-badge">v1.5.1</span>
                 </button>
             </div>
 
@@ -227,7 +227,7 @@
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs sm:text-sm font-semibold">
                             <span>🚀</span>
                             <span>Última publicación:</span>
-                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.5.0 · 29 dic 2026</span>
+                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.5.1 · 29 dic 2026</span>
                         </div>
 
                         <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
@@ -243,7 +243,7 @@
                                 <span>💣</span> Jugar Buscaminas
                             </button>
                             <button onclick="openChangelogModal()" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-sm sm:text-base transition transform active:scale-95 cursor-pointer flex items-center gap-2">
-                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.5.0)</span>
+                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.5.1)</span>
                             </button>
                         </div>
                     </div>
@@ -488,7 +488,7 @@
             <div>© 2026 <strong class="text-slate-200">TuMejorWeb</strong> · Repositorio <code class="text-slate-300">tumejoreweb</code></div>
             <button onclick="openChangelogModal()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500/60 hover:bg-slate-800 transition font-mono-digital cursor-pointer">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span id="footer-version-text">v1.5.0 · 29 dic 2026</span>
+                <span id="footer-version-text">v1.5.1 · 29 dic 2026</span>
                 <span class="text-slate-400 font-sans">· Historial</span>
             </button>
         </div>
@@ -516,7 +516,8 @@
                 <button onclick="closeChangelogModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
             <div id="changelog-body" class="p-6 overflow-y-auto text-sm text-slate-300 space-y-4">
-                <p><strong class="text-emerald-400 font-mono-digital">v1.5.0</strong> · 29 dic 2026 — Soporte opcional de récords compartidos vía API con respaldo automático a localStorage.</p>
+                <p><strong class="text-emerald-400 font-mono-digital">v1.5.1</strong> · 29 dic 2026 — Incluye versión y fecha en el payload y texto plano (<code>plainText</code>) del envío de contacto.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.5.0</strong> · 29 dic 2026 — Soporte opcional de récords compartidos vía API con respaldo automático a localStorage.</p>
                 <p><strong class="text-slate-400 font-mono-digital">v1.4.1</strong> · 29 dic 2026 — Aviso de récords locales, copiar referencia SHA-256 y respaldo opcional desde <code class="text-slate-200">assets/config.json</code>.</p>
                 <p><strong class="text-slate-400 font-mono-digital">v1.4.0</strong> · 29 dic 2026 — Pestaña de Ajustes protegida por PIN, colocación de icono/fondo persistente y exportar/importar JSON.</p>
                 <p><strong class="text-slate-400 font-mono-digital">v1.3.4</strong> · 29 dic 2026 — Guardado local del Top 10 de récords, firma SHA-256 y verificador funcional.</p>
@@ -526,7 +527,7 @@
     </div>
 
     <script>
-        const APP_CONFIG = { version: "v1.5.0", releaseDate: "29 dic 2026" };
+        const APP_CONFIG = { version: "v1.5.1", releaseDate: "29 dic 2026" };
 
         const SYS_KEY = "tumejoreweb_sys_settings_v1";
         const PIN_HASH_KEY = "tumejoreweb_admin_pin_hash_v1";
@@ -726,11 +727,23 @@
             if (Date.now() - contactLastSentAt < 30000) return showFeedback("Espera unos segundos antes de enviar otro mensaje.", true);
             if (!message) return showFeedback("Escribe un mensaje antes de enviar.", true);
 
+            const payload = {
+                version: APP_CONFIG.version,
+                releaseDate: APP_CONFIG.releaseDate,
+                alias: alias || "Anónimo",
+                message
+            };
+            const plainText = [
+                `Web: TuMejorWeb (${APP_CONFIG.version} · ${APP_CONFIG.releaseDate})`,
+                `Apodo: ${payload.alias}`,
+                `Mensaje: ${payload.message}`
+            ].join("\n");
+
             submitBtn.disabled = true;
             showFeedback("Enviando...");
             try {
                 if (!CONTACT_ENDPOINT_URL) {
-                    showFeedback("Vista previa local en GitHub Pages: no se ha guardado ni enviado ningún mensaje.");
+                    showFeedback(`Vista previa local en GitHub Pages (${APP_CONFIG.version}): no se ha guardado ni enviado ningún mensaje.`);
                     form.reset();
                     contactLastSentAt = Date.now();
                     return;
@@ -738,7 +751,7 @@
                 const res = await fetch(CONTACT_ENDPOINT_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                    body: JSON.stringify({ alias: alias || "Anónimo", message })
+                    body: JSON.stringify({ ...payload, plainText })
                 });
                 if (!res.ok) throw new Error();
                 showFeedback("Mensaje enviado.");
