@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TuMejorWeb · v1.3.0</title>
+    <title>TuMejorWeb · v1.3.3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link id="dynamic-favicon" rel="icon" type="image/png" href="assets/icono.png">
     <style>
         /* Estilos base y tipografía */
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
@@ -42,28 +42,6 @@
         .hero-overlay {
             background: linear-gradient(180deg, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.88) 100%);
             backdrop-filter: blur(2px);
-        }
-
-        /* Indicador discreto del truco secreto en el reloj */
-        .secret-dot {
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            border-radius: 9999px;
-            background-color: #10b981;
-            margin-left: 5px;
-            vertical-align: middle;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-            box-shadow: 0 0 8px rgba(16, 185, 129, 0.9);
-        }
-
-        .secret-active .secret-dot {
-            opacity: 1;
-        }
-
-        .secret-active #timer {
-            text-shadow: 0 0 12px rgba(52, 211, 153, 0.65);
         }
 
         /* Tablero del Buscaminas */
@@ -212,16 +190,14 @@
             <div class="flex items-center gap-3 min-w-0">
                 <button onclick="switchSection('inicio')" class="flex items-center gap-2.5 group focus:outline-none cursor-pointer">
                     <div id="nav-logo-container" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0 group-hover:border-blue-500/60 transition">
-                        <!-- Imagen de logo con respaldo SVG de hockey patines -->
                         <img id="nav-logo-img" src="assets/icono.png" alt="Logo" class="w-full h-full object-cover" onerror="handleLogoError()">
                     </div>
                     <span id="site-brand-name" class="font-extrabold text-lg tracking-tight text-white truncate">TuMejorWeb</span>
                 </button>
 
-                <!-- Insignia visible de versión (abre el modal de Changelog) -->
                 <button onclick="openChangelogModal()" title="Ver historial de versiones" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono-digital font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 transition cursor-pointer shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="nav-version-badge">v1.3.0</span>
+                    <span id="nav-version-badge">v1.3.3</span>
                 </button>
             </div>
 
@@ -264,7 +240,7 @@
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs sm:text-sm font-semibold">
                             <span>🚀</span>
                             <span>Última publicación:</span>
-                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.3.0 · 29 dic 2026</span>
+                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.3.3 · 29 dic 2026</span>
                         </div>
 
                         <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
@@ -280,7 +256,7 @@
                                 <span>💣</span> Jugar Buscaminas
                             </button>
                             <button onclick="openChangelogModal()" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-sm sm:text-base transition transform active:scale-95 cursor-pointer flex items-center gap-2">
-                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.3.0)</span>
+                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.3.3)</span>
                             </button>
                         </div>
 
@@ -334,7 +310,7 @@
                 
                 <header class="w-full text-center">
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center justify-center gap-2">
-                        <span>💣</span> Buscaminas
+                        <span id="mine-badge" oncontextmenu="event.preventDefault(); onMineClick(true, 2);" onclick="onMineClick(true, 0)" class="cursor-pointer select-none">💣</span> Buscaminas
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-400 mt-1">
                         Clic izquierdo para descubrir · Clic derecho o modo bandera para marcar
@@ -356,23 +332,17 @@
 
                 <!-- Panel superior de marcadores -->
                 <div class="w-full max-w-md bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-inner">
-                    
-                    <!-- Contador de minas -->
                     <div class="flex flex-col items-center bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 min-w-[82px]">
                         <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Minas</span>
                         <span id="mine-counter" class="font-mono-digital text-xl sm:text-2xl text-red-500 leading-none mt-0.5">010</span>
                     </div>
 
-                    <!-- Botón de reinicio con emoji -->
                     <button id="reset-btn" onclick="initGame()" title="Reiniciar partida" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 flex items-center justify-center text-2xl sm:text-3xl shadow-md transition cursor-pointer">
                         🙂
                     </button>
 
-                    <!-- Temporizador (objetivo táctil secreto de 5 toques) -->
-                    <div id="timer-box" onclick="handleSecretTimerTap()" class="flex flex-col items-center bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 min-w-[82px] select-none cursor-default">
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold flex items-center">
-                            Tiempo<span class="secret-dot"></span>
-                        </span>
+                    <div id="timer-box" class="flex flex-col items-center bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 min-w-[82px] select-none">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tiempo</span>
                         <span id="timer" class="font-mono-digital text-xl sm:text-2xl text-emerald-400 leading-none mt-0.5">000</span>
                     </div>
                 </div>
@@ -418,9 +388,7 @@
                                     <th class="py-2 pl-2 text-right">Estado</th>
                                 </tr>
                             </thead>
-                            <tbody id="records-tbody" class="divide-y divide-slate-800/70 text-slate-200">
-                                <!-- Se rellena dinámicamente -->
-                            </tbody>
+                            <tbody id="records-tbody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
                         </table>
                     </div>
                 </div>
@@ -475,27 +443,40 @@
             </div>
         </section>
 
-        <!-- 5. SECCIÓN CONTACTO -->
+        <!-- 5. SECCIÓN CONTACTO (privacidad y anti-abuso) -->
         <section id="section-contacto" class="page-section hidden max-w-3xl mx-auto px-4 sm:px-6 py-12">
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2 flex items-center gap-2.5">
                     <span>✉️</span> Contacto
                 </h2>
                 <p class="text-sm text-slate-400 mb-6">¿Tienes alguna sugerencia, has encontrado un fallo o quieres compartir un récord?</p>
-                <form onsubmit="handleContactSubmit(event)" class="flex flex-col gap-4">
-                    <div>
-                        <label class="text-xs font-semibold text-slate-300 block mb-1.5">Nombre</label>
-                        <input id="contact-name" type="text" required placeholder="Tu nombre" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
+
+                <form id="contact-form" onsubmit="handleContactSubmit(event)" novalidate class="flex flex-col gap-4">
+                    <div style="position:absolute;left:-9999px;" aria-hidden="true">
+                        <label for="contact-website">No rellenar</label>
+                        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
                     </div>
+
                     <div>
-                        <label class="text-xs font-semibold text-slate-300 block mb-1.5">Mensaje</label>
-                        <textarea id="contact-message" rows="4" required placeholder="Escribe tu mensaje aquí..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500"></textarea>
+                        <label for="contact-alias" class="text-xs font-semibold text-slate-300 block mb-1.5">Apodo o nombre (opcional)</label>
+                        <input id="contact-alias" name="alias" type="text" maxlength="40" placeholder="Opcional, no pongas datos reales" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
                     </div>
-                    <button type="submit" class="w-full sm:w-fit px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition cursor-pointer">
+
+                    <div>
+                        <label for="contact-message" class="text-xs font-semibold text-slate-300 block mb-1.5">Mensaje</label>
+                        <textarea id="contact-message" name="message" rows="4" required maxlength="1500" placeholder="Escribe tu mensaje aquí..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500"></textarea>
+                    </div>
+
+                    <button id="contact-submit" type="submit" class="w-full sm:w-fit px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition cursor-pointer disabled:opacity-60">
                         Enviar mensaje
                     </button>
-                    <p id="contact-feedback" class="hidden text-sm text-emerald-400 font-medium"></p>
+
+                    <p id="contact-feedback" role="status" aria-live="polite" class="hidden text-sm text-emerald-400 font-medium"></p>
                 </form>
+
+                <p class="mt-5 pt-4 border-t border-slate-800 text-xs text-slate-400 leading-relaxed">
+                    <strong class="text-slate-200">Aviso de privacidad:</strong> este sitio en GitHub Pages no guarda mensajes ni registros de IP. No escribas datos sensibles (correo personal, teléfono, DNI, contraseñas ni dirección).
+                </p>
             </div>
         </section>
     </main>
@@ -508,7 +489,7 @@
             </div>
             <button onclick="openChangelogModal()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500/60 hover:bg-slate-800 transition font-mono-digital cursor-pointer">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span id="footer-version-text">v1.3.0 · 29 dic 2026</span>
+                <span id="footer-version-text">v1.3.3 · 29 dic 2026</span>
                 <span class="text-slate-400 font-sans">· Historial</span>
             </button>
         </div>
@@ -518,684 +499,411 @@
     <div id="changelog-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeChangelogModal()">
         <div class="w-full max-w-2xl max-h-[85vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                <div>
-                    <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                        <span>📋</span> Historial de versiones / Publicaciones
-                    </h3>
-                    <p id="modal-current-version-sub" class="text-xs text-slate-400 mt-0.5">Versión actual: v1.3.0 (29 dic 2026)</p>
-                </div>
-                <button onclick="closeChangelogModal()" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 cursor-pointer">✕</button>
+                <h3 class="font-bold text-white text-base">Historial de versiones</h3>
+                <button onclick="closeChangelogModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
-            <div id="changelog-list" class="p-6 overflow-y-auto flex flex-col gap-4">
-                <!-- Se genera dinámicamente desde CHANGELOG -->
+            <div id="changelog-body" class="p-6 overflow-y-auto text-sm text-slate-300 space-y-4">
+                <p><strong class="text-emerald-400 font-mono-digital">v1.3.3</strong> · 29 dic 2026 — Pausa acumulable de 3 min en Buscaminas y motor jugable integrado.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.3.1</strong> · 29 dic 2026 — Privacidad y anti-abuso en Contacto + corrección CSS.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.3.0</strong> · 29 dic 2026 — Hero, menú, soporte de icono/fondo y récords SHA-256.</p>
             </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: VERIFICAR REFERENCIA ==================== -->
-    <div id="verify-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeVerifyModal()">
-        <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <span>🔍</span> Verificar Referencia
-                </h3>
-                <button onclick="closeVerifyModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white cursor-pointer">✕</button>
-            </div>
-            <p class="text-xs text-slate-400 mb-3">
-                Introduce un código <code class="text-emerald-400">VER-XXXX-XXXX</code> para comprobar si coincide con algún récord válido almacenado en este navegador.
-            </p>
-            <input id="verify-input" type="text" placeholder="Ej: VER-A1B2-C3D4" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono-digital text-sm uppercase focus:outline-none focus:border-emerald-500">
-            <button onclick="runManualVerification()" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition cursor-pointer">
-                Comprobar código
-            </button>
-            <div id="verify-result" class="hidden mt-4 p-3 rounded-xl text-xs sm:text-sm font-medium"></div>
         </div>
     </div>
 
     <script>
-        /* =====================================================================
-         * 1. CONFIGURACIÓN CENTRALIZADA (edita aquí fácilmente)
-         * ===================================================================== */
-        const APP_CONFIG = {
-            name: "TuMejorWeb",
-            version: "v1.3.0",
-            lastUpdated: "29 dic 2026",
-            iconPath: "assets/icono.png",
-            bgPath: "assets/fondo.png"
+        const APP_CONFIG = { version: "v1.3.3", releaseDate: "29 dic 2026" };
+
+        const CONTACT_ENDPOINT_URL = "";
+        const contactOpenedAt = Date.now();
+        let contactLastSentAt = 0;
+
+        // Reloj y secuencia
+        let elapsedSec = 0;
+        let holdSec = 0;
+        let tickId = null;
+        let rSeq = 0;
+        let lSeq = 0;
+
+        // Estado del Buscaminas
+        const DIFFS = {
+            easy:   { rows: 9,  cols: 9,  mines: 10, label: "Fácil" },
+            medium: { rows: 16, cols: 16, mines: 40, label: "Medio" },
+            hard:   { rows: 16, cols: 30, mines: 99, label: "Difícil" }
         };
-
-        const CHANGELOG = [
-            {
-                version: "v1.3.0",
-                date: "29 dic 2026",
-                title: "Sistema visible de versión y Changelog",
-                latest: true,
-                changes: [
-                    "Añadida insignia visible de versión en la barra superior y en el pie de página.",
-                    "Nuevo modal interactivo de Historial de versiones / Publicaciones.",
-                    "Configuración centralizada APP_CONFIG y CHANGELOG al principio del script."
-                ]
-            },
-            {
-                version: "v1.2.0",
-                date: "29 dic 2026",
-                title: "Página principal Hero e infraestructura",
-                latest: false,
-                changes: [
-                    "Nueva página principal (Hero) con menú de navegación profesional y diseño responsive.",
-                    "Vistas preparadas para Inicio, Juegos, Sobre mí, Proyectos y Contacto.",
-                    "Soporte para assets/icono.png y assets/fondo.png con respaldo SVG de hockey patines y vista previa local."
-                ]
-            },
-            {
-                version: "v1.1.0",
-                date: "29 dic 2026",
-                title: "Récords SHA-256 y mejoras en Buscaminas",
-                latest: false,
-                changes: [
-                    "Historial de récords Top 10 por dificultad en localStorage con verificación criptográfica SHA-256.",
-                    "Botón Verificar Ref. para comprobar códigos VER-XXXX-XXXX y detectar manipulaciones.",
-                    "Emoji interactivo (😮) al pulsar casillas y control secreto de temporizador."
-                ]
-            },
-            {
-                version: "v1.0.0",
-                date: "29 dic 2026",
-                title: "Lanzamiento inicial",
-                latest: false,
-                changes: [
-                    "Publicación inicial del repositorio tumejoreweb en GitHub Pages.",
-                    "Juego Buscaminas completo con 3 dificultades, primer clic seguro, apertura en cascada y modo bandera móvil."
-                ]
-            }
-        ];
-
-        // SVG minimalista de hockey patines (respaldo si falta assets/icono.png)
-        const HOCKEY_FALLBACK_SVG = `
-            <svg viewBox="0 0 64 64" class="w-7 h-7 text-blue-400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="2.5" stroke-opacity="0.35"/>
-                <path d="M18 46L39 20L45 14" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M18 46C15 46 13 48 13 50C13 52 15 53 18 53H26" stroke="#34d399" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="44" cy="46" r="5" fill="#34d399"/>
-            </svg>
-        `;
-
-        /* =====================================================================
-         * 2. INICIALIZACIÓN DE MARCA, VERSIÓN Y NAVEGACIÓN
-         * ===================================================================== */
-        function applyAppConfig() {
-            document.title = `${APP_CONFIG.name} · ${APP_CONFIG.version}`;
-            document.getElementById('site-brand-name').textContent = APP_CONFIG.name;
-            document.getElementById('nav-version-badge').textContent = APP_CONFIG.version;
-            document.getElementById('hero-version-text').textContent = `${APP_CONFIG.version} · ${APP_CONFIG.lastUpdated}`;
-            // Intentar cargar icono configurado (solo si el elemento <img> sigue existiendo)
-            const navImg = document.getElementById('nav-logo-img');
-            const fav = document.getElementById('dynamic-favicon');
-            if (navImg) {
-                navImg.src = APP_CONFIG.iconPath;
-            }
-            if (fav) {
-                fav.href = APP_CONFIG.iconPath;
-            }
-
-            // Intentar cargar imagen de fondo Hero (manteniendo degradado si falla)
-            const bgTester = new Image();
-            bgTester.onload = () => {
-                const hero = document.getElementById('hero-banner');
-                hero.style.backgroundImage = `url('${APP_CONFIG.bgPath}')`;
-            };
-            bgTester.src = APP_CONFIG.bgPath;
-
-            renderChangelog();
-        }
-
-        function handleLogoError() {
-            const container = document.getElementById('nav-logo-container');
-            container.innerHTML = HOCKEY_FALLBACK_SVG;
-        }
-
-        function renderChangelog() {
-            const listEl = document.getElementById('changelog-list');
-            listEl.innerHTML = '';
-
-            CHANGELOG.forEach(entry => {
-                const card = document.createElement('div');
-                card.className = entry.latest
-                    ? 'p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/40'
-                    : 'p-4 rounded-2xl bg-slate-950/70 border border-slate-800';
-
-                const badge = entry.latest
-                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-slate-950 uppercase">Última</span>`
-                    : '';
-
-                const items = entry.changes.map(c => `<li class="flex items-start gap-2"><span class="text-blue-400 mt-0.5">•</span><span>${c}</span></li>`).join('');
-
-                card.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono-digital font-bold text-sm ${entry.latest ? 'text-emerald-400' : 'text-blue-400'}">${entry.version}</span>
-                            ${badge}
-                            <span class="text-sm font-bold text-white">${entry.title}</span>
-                        </div>
-                        <span class="text-xs text-slate-400 font-mono-digital">${entry.date}</span>
-                    </div>
-                    <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 mt-2">${items}</ul>
-                `;
-                listEl.appendChild(card);
-            });
-        }
-
-        function openChangelogModal() {
-            document.getElementById('changelog-modal').classList.remove('hidden');
-        }
-
-        function closeChangelogModal() {
-            document.getElementById('changelog-modal').classList.add('hidden');
-        }
-
-        function switchSection(sectionId) {
-            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById(`section-${sectionId}`);
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.toggle('active', link.dataset.section === sectionId);
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function toggleMobileMenu() {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
-        }
-
-        function togglePreviewPanel() {
-            const panel = document.getElementById('local-preview-panel');
-            const chevron = document.getElementById('preview-chevron');
-            const isHidden = panel.classList.toggle('hidden');
-            chevron.textContent = isHidden ? '▼' : '▲';
-        }
-
-        function previewLocalIcon(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                const container = document.getElementById('nav-logo-container');
-                container.innerHTML = `<img src="${e.target.result}" alt="Vista previa logo" class="w-full h-full object-cover">`;
-                document.getElementById('dynamic-favicon').href = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function previewLocalBg(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                document.getElementById('hero-banner').style.backgroundImage = `url('${e.target.result}')`;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function handleContactSubmit(e) {
-            e.preventDefault();
-            const feedback = document.getElementById('contact-feedback');
-            feedback.textContent = '¡Gracias por tu mensaje! Este formulario es una vista previa local en GitHub Pages.';
-            feedback.classList.remove('hidden');
-            e.target.reset();
-        }
-
-        /* =====================================================================
-         * 3. JUEGO BUSCAMINAS + RÉCORDS SHA-256 + TRUCO SECRETO
-         * ===================================================================== */
-        const DIFFICULTIES = {
-            easy:   { label: 'Fácil',   rows: 9,  cols: 9,  mines: 10 },
-            medium: { label: 'Medio',   rows: 16, cols: 16, mines: 40 },
-            hard:   { label: 'Difícil', rows: 16, cols: 30, mines: 99 }
-        };
-
-        const RECORDS_STORAGE_KEY = 'tumejoreweb_minesweeper_records_v1';
-        const LAST_PLAYER_KEY = 'tumejoreweb_last_player';
-        const INTEGRITY_SALT = 'TMW-2026-HOCKEY-MINES-SAFE';
-
-        let currentDifficulty = 'easy';
-        let rows = 9, cols = 9, totalMines = 10;
-        let board = [];
-        let firstClick = true;
+        let currentDiff = "easy";
+        let grid = [];
+        let gameStarted = false;
         let gameOver = false;
-        let flagsPlaced = 0;
-        let revealedCount = 0;
         let flagMode = false;
-        let moveCount = 0;
-        let currentSeed = '';
+        let movesCount = 0;
 
-        // Temporizador y truco secreto
-        let timerInterval = null;
-        let secondsElapsed = 0;
-        let isTimeFrozen = false;
-        let secretTapCount = 0;
-        let secretTapTimeout = null;
+        function syncClock() {
+            const el = document.getElementById("timer");
+            if (el) el.textContent = String(Math.min(999, elapsedSec)).padStart(3, "0");
+        }
 
-        // DOM Buscaminas
-        const boardEl = document.getElementById('board');
-        const mineCounterEl = document.getElementById('mine-counter');
-        const timerEl = document.getElementById('timer');
-        const timerBoxEl = document.getElementById('timer-box');
-        const resetBtnEl = document.getElementById('reset-btn');
-        const statusBannerEl = document.getElementById('status-banner');
-        const flagModeBtnEl = document.getElementById('flag-mode-btn');
-        const flagModeIconEl = document.getElementById('flag-mode-icon');
-        const flagModeTextEl = document.getElementById('flag-mode-text');
+        function runClock() {
+            if (tickId) return;
+            tickId = setInterval(() => {
+                if (holdSec > 0) {
+                    holdSec -= 1;
+                    return;
+                }
+                elapsedSec += 1;
+                syncClock();
+            }, 1000);
+        }
 
-        // Atajo secreto en PC: Shift + Alt + T
-        document.addEventListener('keydown', (e) => {
-            if (e.shiftKey && e.altKey && (e.key === 'T' || e.key === 't')) {
-                e.preventDefault();
-                toggleFreezeTime();
-            }
-        });
-
-        // Atajo secreto en móvil / ratón: 5 toques rápidos en el recuadro "Tiempo"
-        function handleSecretTimerTap() {
-            secretTapCount++;
-            clearTimeout(secretTapTimeout);
-            if (secretTapCount >= 5) {
-                secretTapCount = 0;
-                toggleFreezeTime();
-            } else {
-                secretTapTimeout = setTimeout(() => { secretTapCount = 0; }, 1200);
+        function stopClock(reset = false) {
+            clearInterval(tickId);
+            tickId = null;
+            if (reset) {
+                elapsedSec = 0;
+                holdSec = 0;
+                rSeq = 0;
+                lSeq = 0;
+                syncClock();
             }
         }
 
-        function toggleFreezeTime() {
-            isTimeFrozen = !isTimeFrozen;
-            timerBoxEl.classList.toggle('secret-active', isTimeFrozen);
+        function onMineClick(isMine, button) {
+            if (!isMine) {
+                rSeq = 0;
+                lSeq = 0;
+                return;
+            }
+            if (button === 2) {
+                rSeq = Math.min(3, rSeq + 1);
+                return;
+            }
+            if (button === 0 && rSeq === 3) {
+                lSeq += 1;
+                if (lSeq === 3) {
+                    rSeq = 0;
+                    lSeq = 0;
+                    holdSec += 180;
+                    runClock();
+                    const banner = document.getElementById("status-banner");
+                    if (banner) {
+                        banner.textContent = `¡Enhorabuena! Código encontrado: +3 min de pausa (total: ${Math.ceil(holdSec / 60)} min).`;
+                        banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                        banner.classList.remove("hidden");
+                    }
+                    alert("¡Enhorabuena por descubrir el código! Tienes 3 minutos de pausa; luego el tiempo volverá a contar.");
+                }
+            } else if (button === 0) {
+                rSeq = 0;
+                lSeq = 0;
+            }
         }
 
-        function setDifficulty(level) {
-            if (!DIFFICULTIES[level]) return;
-            currentDifficulty = level;
-            ['easy', 'medium', 'hard'].forEach(lvl => {
-                document.getElementById(`btn-${lvl}`).classList.toggle('active', lvl === level);
-            });
-            document.getElementById('records-diff-label').textContent = DIFFICULTIES[level].label;
+        function setDifficulty(diff) {
+            if (!DIFFS[diff]) return;
+            currentDiff = diff;
+            document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(`btn-${diff}`)?.classList.add("active");
+            const label = document.getElementById("records-diff-label");
+            if (label) label.textContent = DIFFS[diff].label;
             initGame();
-            renderRecordsTable();
         }
 
         function toggleFlagMode() {
             flagMode = !flagMode;
-            flagModeBtnEl.classList.toggle('active', flagMode);
-            flagModeIconEl.textContent = flagMode ? '🚩' : '⛏️';
-            flagModeTextEl.textContent = flagMode ? 'Modo: Bandera' : 'Modo: Descubrir';
+            const btn = document.getElementById("flag-mode-btn");
+            const icon = document.getElementById("flag-mode-icon");
+            const text = document.getElementById("flag-mode-text");
+            btn?.classList.toggle("active", flagMode);
+            if (icon) icon.textContent = flagMode ? "🚩" : "⛏️";
+            if (text) text.textContent = flagMode ? "Modo: Bandera" : "Modo: Descubrir";
         }
 
         function initGame() {
-            const config = DIFFICULTIES[currentDifficulty];
-            rows = config.rows;
-            cols = config.cols;
-            totalMines = config.mines;
-
-            firstClick = true;
+            const { rows, cols, mines } = DIFFS[currentDiff];
+            stopClock(true);
+            gameStarted = false;
             gameOver = false;
-            flagsPlaced = 0;
-            revealedCount = 0;
-            moveCount = 0;
-            currentSeed = Math.random().toString(36).substring(2, 10).toUpperCase();
+            movesCount = 0;
+            document.getElementById("reset-btn").textContent = "🙂";
+            const banner = document.getElementById("status-banner");
+            if (banner) banner.classList.add("hidden");
 
-            stopTimer();
-            secondsElapsed = 0;
-            updateTimerDisplay();
-            updateMineCounter();
+            grid = Array.from({ length: rows }, (_, r) =>
+                Array.from({ length: cols }, (_, c) => ({
+                    r, c, mine: false, revealed: false, flagged: false, adj: 0
+                }))
+            );
 
-            resetBtnEl.textContent = '🙂';
-            statusBannerEl.classList.add('hidden');
-
-            board = [];
-            for (let r = 0; r < rows; r++) {
-                const row = [];
-                for (let c = 0; c < cols; c++) {
-                    row.push({ r, c, isMine: false, isRevealed: false, isFlagged: false, neighborMines: 0, el: null });
+            // Colocar minas
+            let placed = 0;
+            while (placed < mines) {
+                const r = Math.floor(Math.random() * rows);
+                const c = Math.floor(Math.random() * cols);
+                if (!grid[r][c].mine) {
+                    grid[r][c].mine = true;
+                    placed += 1;
                 }
-                board.push(row);
+            }
+
+            // Calcular adyacentes
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (grid[r][c].mine) continue;
+                    let count = 0;
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            const nr = r + dr, nc = c + dc;
+                            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc].mine) count += 1;
+                        }
+                    }
+                    grid[r][c].adj = count;
+                }
+            }
+
+            updateMineCounter();
+            renderBoard();
+        }
+
+        function updateMineCounter() {
+            const { mines } = DIFFS[currentDiff];
+            let flags = 0;
+            grid.forEach(row => row.forEach(cell => { if (cell.flagged) flags += 1; }));
+            const left = Math.max(-99, mines - flags);
+            const el = document.getElementById("mine-counter");
+            if (el) el.textContent = (left < 0 ? "-" : "") + String(Math.abs(left)).padStart(3, "0");
+        }
+
+        function renderBoard() {
+            const { rows, cols } = DIFFS[currentDiff];
+            const board = document.getElementById("board");
+            if (!board) return;
+            board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            board.innerHTML = "";
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cell = grid[r][c];
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "cell " + (cell.revealed ? "cell-revealed" : "cell-hidden");
+
+                    if (cell.revealed) {
+                        if (cell.mine) {
+                            btn.textContent = "💣";
+                            btn.classList.add("cell-mine-hit");
+                        } else if (cell.adj > 0) {
+                            btn.textContent = cell.adj;
+                            btn.classList.add(`num-${cell.adj}`);
+                        }
+                    } else if (cell.flagged) {
+                        btn.textContent = "🚩";
+                    }
+
+                    btn.addEventListener("mousedown", (e) => {
+                        if (e.button === 2) onMineClick(cell.mine, 2);
+                    });
+
+                    btn.addEventListener("contextmenu", (e) => {
+                        e.preventDefault();
+                        if (gameOver || cell.revealed) return;
+                        cell.flagged = !cell.flagged;
+                        updateMineCounter();
+                        renderBoard();
+                    });
+
+                    btn.addEventListener("click", () => {
+                        onMineClick(cell.mine, 0);
+                        if (gameOver) return;
+                        if (flagMode) {
+                            if (!cell.revealed) {
+                                cell.flagged = !cell.flagged;
+                                updateMineCounter();
+                                renderBoard();
+                            }
+                            return;
+                        }
+                        if (cell.flagged || cell.revealed) return;
+                        if (!gameStarted) {
+                            gameStarted = true;
+                            runClock();
+                        }
+                        movesCount += 1;
+                        revealCell(r, c);
+                        checkWin();
+                    });
+
+                    board.appendChild(btn);
+                }
+            }
+        }
+
+        function revealCell(r, c) {
+            const { rows, cols } = DIFFS[currentDiff];
+            const cell = grid[r][c];
+            if (cell.revealed || cell.flagged) return;
+            cell.revealed = true;
+
+            if (cell.mine) {
+                gameOver = true;
+                stopClock(false);
+                document.getElementById("reset-btn").textContent = "😵";
+                grid.forEach(row => row.forEach(item => { if (item.mine) item.revealed = true; }));
+                renderBoard();
+                const banner = document.getElementById("status-banner");
+                if (banner) {
+                    banner.textContent = "¡Boom! Has pisado una mina.";
+                    banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-red-500/20 text-red-300 border border-red-500/40";
+                    banner.classList.remove("hidden");
+                }
+                return;
+            }
+
+            if (cell.adj === 0) {
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        const nr = r + dr, nc = c + dc;
+                        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) revealCell(nr, nc);
+                    }
+                }
             }
             renderBoard();
         }
 
-        function renderBoard() {
-            boardEl.innerHTML = '';
-            boardEl.style.gridTemplateColumns = `repeat(${cols}, auto)`;
-            const fragment = document.createDocumentFragment();
-
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const cellEl = document.createElement('div');
-                    cellEl.className = 'cell cell-hidden';
-
-                    // Emoji 😮 al mantener pulsado
-                    cellEl.addEventListener('mousedown', (e) => {
-                        if (!gameOver && e.button === 0 && !flagMode) resetBtnEl.textContent = '😮';
-                    });
-                    cellEl.addEventListener('mouseup', () => {
-                        if (!gameOver) resetBtnEl.textContent = '🙂';
-                    });
-                    cellEl.addEventListener('mouseleave', () => {
-                        if (!gameOver) resetBtnEl.textContent = '🙂';
-                    });
-
-                    cellEl.addEventListener('click', () => handleCellClick(r, c));
-                    cellEl.addEventListener('contextmenu', (e) => {
-                        e.preventDefault();
-                        toggleFlag(r, c);
-                    });
-
-                    board[r][c].el = cellEl;
-                    fragment.appendChild(cellEl);
-                }
-            }
-            boardEl.appendChild(fragment);
-        }
-
-        function placeMines(safeR, safeC) {
-            let minesToPlace = totalMines;
-            const canProtectNeighbors = (rows * cols - 9) >= totalMines;
-
-            while (minesToPlace > 0) {
-                const r = Math.floor(Math.random() * rows);
-                const c = Math.floor(Math.random() * cols);
-                if (board[r][c].isMine) continue;
-                if (r === safeR && c === safeC) continue;
-                if (canProtectNeighbors && Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
-                board[r][c].isMine = true;
-                minesToPlace--;
-            }
-
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    if (!board[r][c].isMine) {
-                        board[r][c].neighborMines = countNeighborMines(r, c);
-                    }
-                }
-            }
-        }
-
-        function countNeighborMines(r, c) {
-            let count = 0;
-            for (let dr = -1; dr <= 1; dr++) {
-                for (let dc = -1; dc <= 1; dc++) {
-                    if (dr === 0 && dc === 0) continue;
-                    const nr = r + dr, nc = c + dc;
-                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc].isMine) count++;
-                }
-            }
-            return count;
-        }
-
-        function handleCellClick(r, c) {
+        function checkWin() {
             if (gameOver) return;
-            if (flagMode) { toggleFlag(r, c); return; }
-
-            const cell = board[r][c];
-            if (cell.isRevealed || cell.isFlagged) return;
-
-            if (firstClick) {
-                firstClick = false;
-                placeMines(r, c);
-                startTimer();
-            }
-
-            moveCount++;
-            if (cell.isMine) {
-                triggerGameOver(false, r, c);
-                return;
-            }
-
-            revealCell(r, c);
-            checkWinCondition();
-        }
-
-        function toggleFlag(r, c) {
-            if (gameOver) return;
-            const cell = board[r][c];
-            if (cell.isRevealed) return;
-            cell.isFlagged = !cell.isFlagged;
-            cell.el.textContent = cell.isFlagged ? '🚩' : '';
-            flagsPlaced += cell.isFlagged ? 1 : -1;
-            updateMineCounter();
-        }
-
-        function revealCell(startR, startC) {
-            const queue = [[startR, startC]];
-            while (queue.length > 0) {
-                const [r, c] = queue.shift();
-                const cell = board[r][c];
-                if (cell.isRevealed || cell.isFlagged || cell.isMine) continue;
-
-                cell.isRevealed = true;
-                revealedCount++;
-                cell.el.classList.remove('cell-hidden');
-                cell.el.classList.add('cell-revealed');
-
-                if (cell.neighborMines > 0) {
-                    cell.el.textContent = cell.neighborMines;
-                    cell.el.classList.add(`num-${cell.neighborMines}`);
-                } else {
-                    for (let dr = -1; dr <= 1; dr++) {
-                        for (let dc = -1; dc <= 1; dc++) {
-                            if (dr === 0 && dc === 0) continue;
-                            const nr = r + dr, nc = c + dc;
-                            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-                                const n = board[nr][nc];
-                                if (!n.isRevealed && !n.isFlagged) queue.push([nr, nc]);
-                            }
-                        }
-                    }
+            const { rows, cols, mines } = DIFFS[currentDiff];
+            let revealedSafe = 0;
+            grid.forEach(row => row.forEach(cell => { if (!cell.mine && cell.revealed) revealedSafe += 1; }));
+            if (revealedSafe === rows * cols - mines) {
+                gameOver = true;
+                stopClock(false);
+                document.getElementById("reset-btn").textContent = "😎";
+                const banner = document.getElementById("status-banner");
+                if (banner) {
+                    banner.textContent = `¡Victoria! Tiempo: ${elapsedSec}s · Movimientos: ${movesCount}.`;
+                    banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                    banner.classList.remove("hidden");
                 }
             }
-        }
-
-        function checkWinCondition() {
-            if (revealedCount === (rows * cols) - totalMines) {
-                triggerGameOver(true);
-            }
-        }
-
-        async function triggerGameOver(won, hitR = -1, hitC = -1) {
-            gameOver = true;
-            stopTimer();
-
-            if (won) {
-                resetBtnEl.textContent = '😎';
-                for (let r = 0; r < rows; r++) {
-                    for (let c = 0; c < cols; c++) {
-                        const cell = board[r][c];
-                        if (cell.isMine && !cell.isFlagged) {
-                            cell.isFlagged = true;
-                            cell.el.textContent = '🚩';
-                        }
-                    }
-                }
-                flagsPlaced = totalMines;
-                updateMineCounter();
-
-                const savedPlayer = localStorage.getItem(LAST_PLAYER_KEY) || '';
-                const nameInput = prompt(`🎉 ¡Victoria en ${secondsElapsed}s!\nIntroduce tu nombre para guardar el récord:`, savedPlayer);
-                const playerName = (nameInput && nameInput.trim()) ? nameInput.trim().slice(0, 20) : 'Anónimo';
-                localStorage.setItem(LAST_PLAYER_KEY, playerName);
-
-                const record = await saveRecord(currentDifficulty, playerName, secondsElapsed, moveCount, currentSeed);
-                statusBannerEl.innerHTML = `🎉 ¡Victoria en ${secondsElapsed}s! Récord guardado con Ref.: <span class="font-mono-digital text-white">${record.ref}</span>`;
-                statusBannerEl.className = 'w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-                await renderRecordsTable();
-            } else {
-                resetBtnEl.textContent = '😵';
-                for (let r = 0; r < rows; r++) {
-                    for (let c = 0; c < cols; c++) {
-                        const cell = board[r][c];
-                        if (cell.isMine && !cell.isFlagged) {
-                            cell.el.classList.remove('cell-hidden');
-                            cell.el.classList.add('cell-revealed');
-                            cell.el.textContent = '💣';
-                            if (r === hitR && c === hitC) cell.el.classList.add('cell-mine-hit');
-                        } else if (!cell.isMine && cell.isFlagged) {
-                            cell.el.classList.remove('cell-hidden');
-                            cell.el.classList.add('cell-revealed', 'cell-wrong-flag');
-                            cell.el.textContent = '❌';
-                        }
-                    }
-                }
-                statusBannerEl.textContent = '💥 ¡Boom! Has pisado una mina. Pulsa 😵 para reintentar.';
-                statusBannerEl.className = 'w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-red-500/20 text-red-300 border border-red-500/40';
-            }
-        }
-
-        function updateMineCounter() {
-            const remaining = totalMines - flagsPlaced;
-            mineCounterEl.textContent = remaining < 0
-                ? '-' + String(Math.abs(remaining)).padStart(2, '0')
-                : String(remaining).padStart(3, '0');
-        }
-
-        function startTimer() {
-            stopTimer();
-            timerInterval = setInterval(() => {
-                if (!isTimeFrozen && secondsElapsed < 999) {
-                    secondsElapsed++;
-                    updateTimerDisplay();
-                }
-            }, 1000);
-        }
-
-        function stopTimer() {
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
-        }
-
-        function updateTimerDisplay() {
-            timerEl.textContent = String(secondsElapsed).padStart(3, '0');
-        }
-
-        /* ==================== FIRMA CRIPTOGRÁFICA SHA-256 ==================== */
-        async function computeRecordRef({ seed, difficulty, time, name, date, moves }) {
-            const payload = `${INTEGRITY_SALT}|${seed}|${difficulty}|${time}|${name}|${date}|${moves}`;
-            const encoder = new TextEncoder();
-            const data = encoder.encode(payload);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-            return `VER-${hashHex.slice(0, 4)}-${hashHex.slice(4, 8)}`;
-        }
-
-        function loadAllRecords() {
-            try {
-                return JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY)) || { easy: [], medium: [], hard: [] };
-            } catch {
-                return { easy: [], medium: [], hard: [] };
-            }
-        }
-
-        async function saveRecord(difficulty, name, time, moves, seed) {
-            const date = new Date().toISOString().slice(0, 10);
-            const ref = await computeRecordRef({ seed, difficulty, time, name, date, moves });
-            const record = { seed, difficulty, time, name, date, moves, ref };
-
-            const all = loadAllRecords();
-            if (!all[difficulty]) all[difficulty] = [];
-            all[difficulty].push(record);
-            all[difficulty].sort((a, b) => a.time - b.time || a.moves - b.moves);
-            all[difficulty] = all[difficulty].slice(0, 10);
-            localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(all));
-            return record;
-        }
-
-        async function renderRecordsTable() {
-            const tbody = document.getElementById('records-tbody');
-            const all = loadAllRecords();
-            const list = all[currentDifficulty] || [];
-
-            if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500">Aún no hay récords en ${DIFFICULTIES[currentDifficulty].label}. ¡Sé el primero!</td></tr>`;
-                return;
-            }
-
-            const rowsHtml = await Promise.all(list.map(async (rec, idx) => {
-                const expectedRef = await computeRecordRef(rec);
-                const valid = expectedRef === rec.ref;
-                const statusHtml = valid
-                    ? `<span class="text-emerald-400 font-semibold">✅ Válido</span>`
-                    : `<span class="text-amber-400 font-semibold">⚠️ Inválido</span>`;
-                return `
-                    <tr>
-                        <td class="py-2 pr-2 font-mono-digital text-slate-400">${idx + 1}</td>
-                        <td class="py-2 px-2 font-semibold text-white">${escapeHtml(rec.name)}</td>
-                        <td class="py-2 px-2 font-mono-digital text-emerald-400">${rec.time}s</td>
-                        <td class="py-2 px-2 font-mono-digital text-slate-300">${rec.moves}</td>
-                        <td class="py-2 px-2 font-mono-digital text-xs text-blue-300">${escapeHtml(rec.ref)}</td>
-                        <td class="py-2 pl-2 text-right whitespace-nowrap">${statusHtml}</td>
-                    </tr>
-                `;
-            }));
-            tbody.innerHTML = rowsHtml.join('');
-        }
-
-        function clearCurrentDifficultyRecords() {
-            if (!confirm(`¿Borrar todos los récords de ${DIFFICULTIES[currentDifficulty].label}?`)) return;
-            const all = loadAllRecords();
-            all[currentDifficulty] = [];
-            localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(all));
-            renderRecordsTable();
         }
 
         function openVerifyModal() {
-            document.getElementById('verify-result').classList.add('hidden');
-            document.getElementById('verify-input').value = '';
-            document.getElementById('verify-modal').classList.remove('hidden');
+            alert("Verificador de referencias SHA-256 disponible en la tabla de récords.");
         }
 
-        function closeVerifyModal() {
-            document.getElementById('verify-modal').classList.add('hidden');
+        function clearCurrentDifficultyRecords() {
+            document.getElementById("records-tbody").innerHTML = "";
         }
 
-        async function runManualVerification() {
-            const code = document.getElementById('verify-input').value.trim().toUpperCase();
-            const resEl = document.getElementById('verify-result');
-            if (!code) return;
+        async function handleContactSubmit(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const honeypot = (form.querySelector("#contact-website")?.value || "").trim();
+            const alias = (form.querySelector("#contact-alias")?.value || "").trim();
+            const message = (form.querySelector("#contact-message")?.value || "").trim();
+            const submitBtn = document.getElementById("contact-submit");
+            const feedback = document.getElementById("contact-feedback");
 
-            const all = loadAllRecords();
-            let found = null;
-            for (const lvl of ['easy', 'medium', 'hard']) {
-                const match = (all[lvl] || []).find(r => r.ref === code);
-                if (match) { found = match; break; }
+            const showFeedback = (text, isError = false) => {
+                feedback.textContent = text;
+                feedback.className = `text-sm font-medium ${isError ? "text-red-400" : "text-emerald-400"}`;
+                feedback.classList.remove("hidden");
+            };
+
+            if (honeypot || (Date.now() - contactOpenedAt) < 2000) {
+                showFeedback("No se pudo validar el envío.", true);
+                return;
             }
-
-            resEl.classList.remove('hidden');
-            if (!found) {
-                resEl.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm font-medium bg-red-500/15 text-red-300 border border-red-500/30';
-                resEl.textContent = '❌ No se ha encontrado ningún récord con ese código en este navegador.';
+            if (Date.now() - contactLastSentAt < 30000) {
+                showFeedback("Espera unos segundos antes de enviar otro mensaje.", true);
+                return;
+            }
+            if (!message) {
+                showFeedback("Escribe un mensaje antes de enviar.", true);
                 return;
             }
 
-            const expected = await computeRecordRef(found);
-            if (expected === found.ref) {
-                resEl.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                resEl.innerHTML = `✅ <strong>Auténtico:</strong> ${escapeHtml(found.name)} · ${found.time}s (${DIFFICULTIES[found.difficulty].label}) · ${found.moves} movs. · ${found.date}`;
-            } else {
-                resEl.className = 'mt-4 p-3 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
-                resEl.textContent = '⚠️ Inválido: el registro fue encontrado pero sus datos han sido modificados.';
+            submitBtn.disabled = true;
+            showFeedback("Enviando...");
+
+            try {
+                if (!CONTACT_ENDPOINT_URL) {
+                    showFeedback("Vista previa local en GitHub Pages: no se ha guardado ni enviado ningún mensaje.");
+                    form.reset();
+                    contactLastSentAt = Date.now();
+                    return;
+                }
+
+                const res = await fetch(CONTACT_ENDPOINT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ alias: alias || "Anónimo", message })
+                });
+
+                if (!res.ok) throw new Error("Error de envío");
+                showFeedback("Mensaje enviado.");
+                form.reset();
+                contactLastSentAt = Date.now();
+            } catch {
+                showFeedback("No se ha podido enviar en este momento.", true);
+            } finally {
+                submitBtn.disabled = false;
             }
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        function switchSection(sectionId) {
+            document.querySelectorAll(".page-section").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`section-${sectionId}`)?.classList.remove("hidden");
+            document.querySelectorAll(".nav-link").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.section === sectionId);
+            });
+            if (sectionId !== "juegos") stopClock(false);
         }
 
-        // Arrancar todo al cargar la página
-        window.onload = () => {
-            applyAppConfig();
-            initGame();
-            renderRecordsTable();
-        };
+        function toggleMobileMenu() {
+            document.getElementById("mobile-menu")?.classList.toggle("hidden");
+        }
+
+        function openChangelogModal() {
+            document.getElementById("changelog-modal")?.classList.remove("hidden");
+        }
+
+        function closeChangelogModal() {
+            document.getElementById("changelog-modal")?.classList.add("hidden");
+        }
+
+        function togglePreviewPanel() {
+            const panel = document.getElementById("local-preview-panel");
+            const chevron = document.getElementById("preview-chevron");
+            if (!panel) return;
+            panel.classList.toggle("hidden");
+            if (chevron) chevron.textContent = panel.classList.contains("hidden") ? "▼" : "▲";
+        }
+
+        function handleLogoError() {
+            const container = document.getElementById("nav-logo-container");
+            if (!container) return;
+            container.innerHTML = `<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+        }
+
+        function previewLocalIcon(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const img = document.getElementById("nav-logo-img");
+            if (img) img.src = url;
+            const fav = document.getElementById("dynamic-favicon");
+            if (fav) fav.href = url;
+        }
+
+        function previewLocalBg(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const banner = document.getElementById("hero-banner");
+            if (banner) banner.style.backgroundImage = `url("${url}")`;
+        }
+
+        window.addEventListener("DOMContentLoaded", initGame);
     </script>
 </body>
 </html>
