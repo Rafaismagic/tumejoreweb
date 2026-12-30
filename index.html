@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TuMejorWeb · v1.6.0</title>
+    <title>TuMejorWeb · v1.7.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link id="dynamic-favicon" rel="icon" type="image/png" href="assets/icono.png">
@@ -135,7 +135,13 @@
             border-color: rgba(59, 130, 246, 0.35);
         }
 
-        .diff-btn.active, .game-tab.active {
+        .game-tab.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        }
+
+        .diff-btn.active {
             background-color: #3b82f6;
             color: #ffffff;
             box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
@@ -153,48 +159,6 @@
             backdrop-filter: blur(4px);
         }
 
-        /* Block Blast Hockey */
-        .rink-grid {
-            display: grid;
-            grid-template-columns: repeat(8, minmax(0, 1fr));
-            gap: 4px;
-            background: #0f172a;
-            padding: 8px;
-            border-radius: 14px;
-            border: 2px solid #1d4ed8;
-            width: 100%;
-            max-width: 380px;
-            aspect-ratio: 1 / 1;
-            touch-action: manipulation;
-        }
-        .rink-cell {
-            border-radius: 6px;
-            background: rgba(30, 41, 59, 0.7);
-            border: 1px solid rgba(148, 163, 184, 0.18);
-            transition: transform 0.08s ease, background-color 0.1s ease;
-        }
-        .rink-cell.preview-ok {
-            background: rgba(16, 185, 129, 0.35);
-            border-color: #34d399;
-        }
-        .rink-cell.preview-no {
-            background: rgba(239, 68, 68, 0.35);
-            border-color: #f87171;
-        }
-        .piece-card {
-            background: #0f172a;
-            border: 2px solid #334155;
-            border-radius: 12px;
-            padding: 8px;
-            cursor: pointer;
-            transition: border-color 0.15s ease, transform 0.1s ease;
-        }
-        .piece-card.selected {
-            border-color: #38bdf8;
-            transform: translateY(-2px);
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-        }
-
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -206,6 +170,7 @@
     <!-- ==================== BARRA DE NAVEGACIÓN ==================== -->
     <header class="sticky top-0 z-40 w-full bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            
             <div class="flex items-center gap-3 min-w-0">
                 <button onclick="switchSection('inicio')" class="flex items-center gap-2.5 group focus:outline-none cursor-pointer">
                     <div id="nav-logo-container" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0 group-hover:border-blue-500/60 transition">
@@ -216,7 +181,7 @@
 
                 <button onclick="openChangelogModal()" title="Ver historial de versiones" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono-digital font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 transition cursor-pointer shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="nav-version-badge">v1.6.0</span>
+                    <span id="nav-version-badge">v1.7.1</span>
                 </button>
             </div>
 
@@ -251,13 +216,20 @@
 
         <!-- 1. SECCIÓN INICIO (HERO) -->
         <section id="section-inicio" class="page-section w-full">
-            <div id="hero-banner" class="hero-bg w-full min-h-[76vh] flex items-center">
-                <div class="hero-overlay w-full min-h-[76vh] flex items-center">
+            <div id="hero-banner" class="hero-bg w-full min-h-[76vh] flex items-center overflow-hidden">
+                <div id="hero-bg-layer" class="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none transition-all duration-300"></div>
+                <div class="hero-overlay relative z-10 w-full min-h-[76vh] flex items-center">
                     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16 w-full text-center flex flex-col items-center gap-6">
+                        
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs sm:text-sm font-semibold">
                             <span>🚀</span>
                             <span>Última publicación:</span>
-                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.6.0 · 30 dic 2026</span>
+                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.7.1 · 30 dic 2026</span>
+                        </div>
+
+                        <div id="outdated-version-notice" class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-semibold">
+                            <span>⚠️</span>
+                            <span id="outdated-version-text">Hay una versión más reciente disponible.</span>
                         </div>
 
                         <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
@@ -265,15 +237,15 @@
                         </h1>
 
                         <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                            Un espacio web personal en evolución con juegos clásicos, minijuegos de hockey patines, proyectos y registros verificados.
+                            Un espacio web personal en evolución con juegos clásicos, minijuegos de hockey patines, utilidades y registros verificados.
                         </p>
 
                         <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
                             <button onclick="switchSection('juegos')" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/30 transition transform active:scale-95 cursor-pointer flex items-center gap-2">
-                                <span>🏒</span> Ir a Juegos
+                                <span>🎮</span> Ir a Juegos
                             </button>
                             <button onclick="openChangelogModal()" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-sm sm:text-base transition transform active:scale-95 cursor-pointer flex items-center gap-2">
-                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.6.0)</span>
+                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.7.1)</span>
                             </button>
                         </div>
                     </div>
@@ -283,18 +255,18 @@
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 hover:border-blue-500/40 transition">
                     <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-xl mb-3">🏒</div>
-                    <h3 class="font-bold text-white text-base">3 Minijuegos</h3>
-                    <p class="text-sm text-slate-400 mt-1">Buscaminas con récords SHA-256, Block Blast Hockey (8×8) y Hockey Merge estilo Suika Game.</p>
+                    <h3 class="font-bold text-white text-base">Juegos de Hockey y Clásicos</h3>
+                    <p class="text-sm text-slate-400 mt-1">Buscaminas, Block Blast Hockey (8×8) y Hockey Merge (Suika Game), todos con récords Top 10.</p>
                 </div>
                 <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 hover:border-emerald-500/40 transition">
                     <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl mb-3">🔐</div>
                     <h3 class="font-bold text-white text-base">Récords Verificables</h3>
-                    <p class="text-sm text-slate-400 mt-1">Cada victoria en Buscaminas genera una referencia <code class="text-emerald-400 text-xs">VER-XXXX-XXXX</code>.</p>
+                    <p class="text-sm text-slate-400 mt-1">Cada victoria del Buscaminas genera una referencia <code class="text-emerald-400 text-xs">VER-XXXX-XXXX</code> con SHA-256.</p>
                 </div>
                 <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 hover:border-purple-500/40 transition">
-                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl mb-3">⚙️</div>
-                    <h3 class="font-bold text-white text-base">Ajustes Protegidos</h3>
-                    <p class="text-sm text-slate-400 mt-1">Panel de administración con PIN y respaldo global desde <code class="text-slate-300 text-xs">assets/config.json</code>.</p>
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl mb-3">📋</div>
+                    <h3 class="font-bold text-white text-base">Control de Versiones</h3>
+                    <p class="text-sm text-slate-400 mt-1">Consulta en cualquier momento la última publicación y el historial completo de mejoras.</p>
                 </div>
             </div>
         </section>
@@ -302,16 +274,16 @@
         <!-- 2. SECCIÓN JUEGOS -->
         <section id="section-juegos" class="page-section hidden max-w-6xl mx-auto px-3 sm:px-6 py-8">
             <div class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-4 sm:p-6 flex flex-col items-center gap-5">
-                
+
                 <!-- Selector de minijuegos -->
                 <div class="flex flex-wrap items-center justify-center gap-2 w-full border-b border-slate-800 pb-4">
-                    <button id="tab-mines" onclick="switchGameTab('mines')" class="game-tab active px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">💣 Buscaminas</button>
-                    <button id="tab-block" onclick="switchGameTab('block')" class="game-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">🏒 Block Blast Hockey</button>
-                    <button id="tab-merge" onclick="switchGameTab('merge')" class="game-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">🏆 Hockey Merge (Suika)</button>
+                    <button onclick="switchGameTab('mines')" id="tab-mines" class="game-tab active px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">💣 Buscaminas</button>
+                    <button onclick="switchGameTab('block')" id="tab-block" class="game-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">🏒 Block Blast Hockey</button>
+                    <button onclick="switchGameTab('merge')" id="tab-merge" class="game-tab px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">🛼 Hockey Merge (Suika)</button>
                 </div>
 
                 <!-- 2A. BUSCAMINAS -->
-                <div id="game-mines" class="w-full flex flex-col items-center gap-4">
+                <div id="game-panel-mines" class="w-full flex flex-col items-center gap-4">
                     <header class="w-full text-center">
                         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center justify-center gap-2">
                             <span id="mine-badge" oncontextmenu="event.preventDefault(); onMineClick(true, 2);" onclick="onMineClick(true, 0)" class="cursor-pointer select-none">💣</span> Buscaminas
@@ -353,14 +325,13 @@
                         <div id="board" class="board-grid" oncontextmenu="return false;"></div>
                     </div>
 
-                    <div class="w-full max-w-3xl mt-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                    <div class="w-full max-w-3xl mt-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                                 <span>🏆</span> Récords Top 10 — <span id="records-diff-label" class="text-blue-400">Fácil</span>
                             </h3>
                             <button onclick="clearCurrentDifficultyRecords()" class="text-xs text-slate-400 hover:text-red-400 transition cursor-pointer">Borrar tabla actual</button>
                         </div>
-                        <p class="text-[11px] text-slate-500 mb-3">Guardado local en este navegador (no compartido entre usuarios). Haz clic en una referencia para copiarla.</p>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs sm:text-sm">
                                 <thead>
@@ -379,59 +350,92 @@
                     </div>
                 </div>
 
-                <!-- 2B. BLOCK BLAST HOCKEY -->
-                <div id="game-block" class="hidden w-full flex flex-col items-center gap-4">
-                    <header class="w-full text-center">
+                <!-- 2B. BLOCK BLAST HOCKEY (8x8) -->
+                <div id="game-panel-block" class="hidden w-full flex flex-col items-center gap-4">
+                    <header class="text-center">
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🏒 Block Blast Hockey</h2>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Selecciona una pieza y toca la pista 8×8 para limpiar filas o columnas</p>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Selecciona una pieza abajo y haz clic en la pista 8×8 para colocarla. Completa filas o columnas para puntuar.</p>
                     </header>
 
-                    <div class="flex flex-wrap items-center justify-center gap-3">
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
-                            <span class="text-[10px] uppercase text-slate-400 block">Puntos</span>
-                            <span id="block-score" class="font-mono-digital text-xl text-blue-400 font-bold">0</span>
+                    <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 px-5 py-2.5 rounded-2xl">
+                        <div class="text-center">
+                            <div class="text-[10px] uppercase text-slate-400">Puntos</div>
+                            <div id="block-score" class="font-mono-digital text-xl text-emerald-400 font-bold">0</div>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
-                            <span class="text-[10px] uppercase text-slate-400 block">Récord</span>
-                            <span id="block-best" class="font-mono-digital text-xl text-emerald-400 font-bold">0</span>
-                        </div>
-                        <button onclick="initBlockGame()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700 cursor-pointer">Reiniciar</button>
+                        <button onclick="initBlockGame()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Reiniciar</button>
                     </div>
 
-                    <div id="block-status" class="hidden px-4 py-2 rounded-xl text-sm font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40"></div>
-                    <div id="block-grid" class="rink-grid"></div>
+                    <p id="block-status" class="hidden text-sm font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-4 py-2 rounded-xl"></p>
+
+                    <div id="block-board" class="grid grid-cols-8 gap-1 p-2.5 rounded-2xl bg-slate-950 border border-slate-700 w-full max-w-[360px]"></div>
 
                     <div class="w-full max-w-md">
                         <p class="text-xs text-slate-400 text-center mb-2">Piezas disponibles</p>
                         <div id="block-tray" class="grid grid-cols-3 gap-3"></div>
                     </div>
+
+                    <div class="w-full max-w-xl mt-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="text-sm font-bold text-white">🏆 Top 10 — Block Blast Hockey</h3>
+                            <button onclick="clearScoreRecords('block')" class="text-xs text-slate-400 hover:text-red-400 cursor-pointer">Borrar tabla</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800">
+                                        <th class="py-1.5 pr-2">#</th>
+                                        <th class="py-1.5 px-2">Jugador</th>
+                                        <th class="py-1.5 px-2">Puntos</th>
+                                        <th class="py-1.5 pl-2 text-right">Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="block-records-tbody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 2C. HOCKEY MERGE (SUIKA) -->
-                <div id="game-merge" class="hidden w-full flex flex-col items-center gap-4">
-                    <header class="w-full text-center">
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🏆 Hockey Merge (Suika)</h2>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Mueve con ratón o dedo y suelta para fusionar equipación de hockey patines</p>
+                <div id="game-panel-merge" class="hidden w-full flex flex-col items-center gap-4">
+                    <header class="text-center">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🛼 Hockey Merge (Suika)</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Toca o haz clic en la pista para soltar bolas y equipación. ¡Dos iguales se fusionan!</p>
                     </header>
 
-                    <div class="flex flex-wrap items-center justify-center gap-3">
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
-                            <span class="text-[10px] uppercase text-slate-400 block">Puntos</span>
-                            <span id="merge-score" class="font-mono-digital text-xl text-emerald-400 font-bold">0</span>
+                    <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 px-5 py-2.5 rounded-2xl">
+                        <div class="text-center">
+                            <div class="text-[10px] uppercase text-slate-400">Puntos</div>
+                            <div id="merge-score" class="font-mono-digital text-xl text-emerald-400 font-bold">0</div>
                         </div>
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
-                            <span class="text-[10px] uppercase text-slate-400 block">Récord</span>
-                            <span id="merge-best" class="font-mono-digital text-xl text-amber-400 font-bold">0</span>
+                        <div class="text-center">
+                            <div class="text-[10px] uppercase text-slate-400">Siguiente</div>
+                            <div id="merge-next" class="text-2xl leading-none">⚫</div>
                         </div>
-                        <button onclick="initMergeGame()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700 cursor-pointer">Reiniciar</button>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
-                        <span>⚫</span><span>→</span><span>⚪</span><span>→</span><span>🔵</span><span>→</span><span>🧤</span><span>→</span><span>⛑️</span><span>→</span><span>🛼</span><span>→</span><span>🏒</span><span>→</span><span>🥅</span><span>→</span><span>🏆</span>
+                        <button onclick="initMergeGame()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Reiniciar</button>
                     </div>
 
                     <canvas id="merge-canvas" width="360" height="460" class="w-full max-w-[360px] rounded-2xl border-2 border-blue-500/40 bg-slate-950 shadow-2xl touch-none cursor-pointer"></canvas>
                     <p id="merge-status" class="text-sm font-bold text-amber-300 hidden"></p>
+
+                    <div class="w-full max-w-xl mt-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h3 class="text-sm font-bold text-white">🏆 Top 10 — Hockey Merge (Suika)</h3>
+                            <button onclick="clearScoreRecords('merge')" class="text-xs text-slate-400 hover:text-red-400 cursor-pointer">Borrar tabla</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800">
+                                        <th class="py-1.5 pr-2">#</th>
+                                        <th class="py-1.5 px-2">Jugador</th>
+                                        <th class="py-1.5 px-2">Puntos</th>
+                                        <th class="py-1.5 pl-2 text-right">Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="merge-records-tbody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
             </div>
@@ -441,17 +445,17 @@
         <section id="section-sobre-mi" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12">
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 flex items-center gap-2.5"><span>👤</span> Sobre mí</h2>
-                <p class="text-slate-300 leading-relaxed mb-4">
-                    ¡Hola! Soy el creador de <strong class="text-white">TuMejorWeb</strong> (<code class="text-blue-400">Rafaismagic/tumejoreweb</code>). Este espacio nació para compartir juegos clásicos, minijuegos de hockey patines, utilidades y registros verificados.
+                <p id="about-me-text" class="text-slate-300 leading-relaxed mb-4 whitespace-pre-line">
+                    ¡Hola! Soy el creador de TuMejorWeb (Rafaismagic/tumejoreweb). Este espacio nació para compartir juegos clásicos, minijuegos de hockey patines, utilidades y registros verificados.
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
                     <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
                         <h3 class="font-bold text-emerald-400 text-sm mb-1">🎯 Objetivo del sitio</h3>
-                        <p class="text-sm text-slate-400">Añadir minijuegos rápidos y adictivos manteniendo el código limpio en GitHub Pages.</p>
+                        <p class="text-sm text-slate-400">Ir añadiendo poco a poco nuevos minijuegos, herramientas útiles y secciones interactivas manteniendo el código limpio y rápido.</p>
                     </div>
                     <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
                         <h3 class="font-bold text-blue-400 text-sm mb-1">🛠️ Tecnologías usadas</h3>
-                        <p class="text-sm text-slate-400">HTML5, CSS3, Tailwind CSS, JavaScript moderno, Canvas 2D, Web Crypto API (SHA-256).</p>
+                        <p class="text-sm text-slate-400">HTML5, CSS3, Tailwind CSS, JavaScript moderno, Web Crypto API (SHA-256) y despliegue automático en GitHub Pages.</p>
                     </div>
                 </div>
             </div>
@@ -460,30 +464,22 @@
         <!-- 4. SECCIÓN PROYECTOS -->
         <section id="section-proyectos" class="page-section hidden max-w-5xl mx-auto px-4 sm:px-6 py-12">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-6 flex items-center gap-2.5"><span>📂</span> Proyectos</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-blue-500/40 transition">
                     <div>
                         <span class="text-xs font-mono-digital text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">Activo</span>
-                        <h3 class="text-lg font-bold text-white mt-3">Buscaminas Pro</h3>
-                        <p class="text-sm text-slate-400 mt-1">3 dificultades, pausa acumulable y Top 10 con firma SHA-256.</p>
+                        <h3 class="text-lg font-bold text-white mt-3">Sala de Juegos Hockey & Clásicos</h3>
+                        <p class="text-sm text-slate-400 mt-1">Buscaminas Pro, Block Blast Hockey (8×8) y Hockey Merge (Suika Game) con récords Top 10.</p>
                     </div>
-                    <button onclick="switchSection('juegos'); switchGameTab('mines');" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Jugar →</button>
+                    <button onclick="switchSection('juegos')" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Abrir juegos →</button>
                 </div>
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-blue-500/40 transition">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 opacity-85">
                     <div>
-                        <span class="text-xs font-mono-digital text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">Nuevo · v1.6.0</span>
-                        <h3 class="text-lg font-bold text-white mt-3">Block Blast Hockey</h3>
-                        <p class="text-sm text-slate-400 mt-1">Pista 8×8 para encajar piezas y limpiar filas o columnas con combos.</p>
+                        <span class="text-xs font-mono-digital text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-full">Próximamente</span>
+                        <h3 class="text-lg font-bold text-white mt-3">Nuevos minijuegos y utilidades</h3>
+                        <p class="text-sm text-slate-400 mt-1">Espacio reservado para añadir futuros proyectos y utilidades web.</p>
                     </div>
-                    <button onclick="switchSection('juegos'); switchGameTab('block');" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Jugar →</button>
-                </div>
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-blue-500/40 transition">
-                    <div>
-                        <span class="text-xs font-mono-digital text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">Nuevo · v1.6.0</span>
-                        <h3 class="text-lg font-bold text-white mt-3">Hockey Merge (Suika)</h3>
-                        <p class="text-sm text-slate-400 mt-1">Física 2D para fusionar equipación de hockey patines hasta la Copa.</p>
-                    </div>
-                    <button onclick="switchSection('juegos'); switchGameTab('merge');" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Jugar →</button>
+                    <span class="text-xs text-slate-500">En planificación</span>
                 </div>
             </div>
         </section>
@@ -510,7 +506,7 @@
                     <p id="contact-feedback" role="status" aria-live="polite" class="hidden text-sm text-emerald-400 font-medium"></p>
                 </form>
                 <p class="mt-5 pt-4 border-t border-slate-800 text-xs text-slate-400 leading-relaxed">
-                    <strong class="text-slate-200">Aviso de privacidad:</strong> este sitio en GitHub Pages no guarda mensajes ni registros de IP. No escribas datos sensibles (correo personal, teléfono, DNI, contraseñas ni dirección).
+                    <strong class="text-slate-200">Aviso de privacidad:</strong> este sitio en GitHub Pages no guarda mensajes ni registros de IP en un servidor externo. No escribas datos sensibles (correo personal, teléfono, DNI, contraseñas ni dirección).
                 </p>
             </div>
         </section>
@@ -559,24 +555,46 @@
                             </select>
                         </div>
                     </div>
+                    <div class="md:col-span-2 flex items-center gap-3 bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3">
+                        <input id="cfg-bg-invert" type="checkbox" class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                        <label for="cfg-bg-invert" class="text-xs sm:text-sm font-medium text-slate-200 cursor-pointer">Invertir colores de la imagen de fondo del Hero</label>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="cfg-about-me" class="text-xs font-semibold text-slate-300 block mb-1.5">Texto de la sección «Sobre mí» (se guarda para futuro)</label>
+                        <textarea id="cfg-about-me" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500" placeholder="Escribe aquí tu presentación..."></textarea>
+                    </div>
                 </div>
 
-                <div class="border-t border-slate-800 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                    <div>
-                        <label for="cfg-new-pin" class="text-xs font-semibold text-slate-300 block mb-1.5">Cambiar PIN de acceso (opcional, mín. 4 caracteres)</label>
-                        <input id="cfg-new-pin" type="password" autocomplete="new-password" placeholder="Deja vacío para mantener el actual" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="saveSystemSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">Guardar ajustes</button>
-                        <button onclick="exportSettingsJson()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold cursor-pointer">Exportar JSON</button>
-                        <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold cursor-pointer">
-                            Importar JSON
-                            <input type="file" accept="application/json" onchange="importSettingsJson(event)" class="hidden">
-                        </label>
-                        <button onclick="resetSystemSettings()" class="px-4 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/30 text-sm font-semibold cursor-pointer">Restablecer</button>
-                    </div>
+                <div class="border-t border-slate-800 pt-4 flex flex-wrap gap-2 items-center">
+                    <button onclick="saveSystemSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">Guardar ajustes</button>
+                    <button onclick="exportSettingsJson()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold cursor-pointer">Exportar JSON</button>
+                    <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold cursor-pointer">
+                        Importar JSON
+                        <input type="file" accept="application/json" onchange="importSettingsJson(event)" class="hidden">
+                    </label>
+                    <button onclick="resetSystemSettings()" class="px-4 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/30 text-sm font-semibold cursor-pointer">Restablecer</button>
                 </div>
                 <p id="settings-status" role="status" class="text-sm text-emerald-400 font-medium hidden"></p>
+
+                <!-- LOG PRIVADO DE MENSAJES (SOLO EN AJUSTES) -->
+                <div class="border-t border-slate-800 pt-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white flex items-center gap-2"><span>📥</span> Log de mensajes recibidos</h3>
+                            <p class="text-xs text-slate-400">Solo visible tras desbloquear Ajustes. Filtra por grupo y marca el estado de cada entrada.</p>
+                        </div>
+                        <button onclick="clearMessagesLog()" class="text-xs text-slate-400 hover:text-red-400 cursor-pointer">Vaciar log</button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="setMsgFilter('all')" data-filter="all" class="msg-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer">Todos</button>
+                        <button type="button" onclick="setMsgFilter('pendiente')" data-filter="pendiente" class="msg-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Pendientes</button>
+                        <button type="button" onclick="setMsgFilter('leida')" data-filter="leida" class="msg-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Leídas</button>
+                        <button type="button" onclick="setMsgFilter('tratada')" data-filter="tratada" class="msg-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Tratadas</button>
+                    </div>
+
+                    <div id="admin-messages-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+                </div>
             </div>
         </section>
     </main>
@@ -587,7 +605,7 @@
             <div>© 2026 <strong class="text-slate-200">TuMejorWeb</strong> · Repositorio <code class="text-slate-300">tumejoreweb</code></div>
             <button onclick="openChangelogModal()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500/60 hover:bg-slate-800 transition font-mono-digital cursor-pointer">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                <span id="footer-version-text">v1.6.0 · 30 dic 2026</span>
+                <span id="footer-version-text">v1.7.1 · 30 dic 2026</span>
                 <span class="text-slate-400 font-sans">· Historial</span>
             </button>
         </div>
@@ -597,7 +615,7 @@
     <div id="admin-gate-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeAdminGate()">
         <form onsubmit="verifyAdminPin(event)" class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
             <h3 class="font-bold text-white text-lg">🔒 Acceso a Ajustes</h3>
-            <p class="text-xs text-slate-400">Introduce tu PIN de administrador (por defecto: <code class="text-amber-300">1234</code>).</p>
+            <p class="text-xs text-slate-400">Introduce tu PIN de administrador.</p>
             <input id="admin-pin-input" type="password" required autocomplete="current-password" placeholder="PIN" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
             <p id="admin-gate-error" class="text-xs text-red-400 hidden"></p>
             <div class="flex justify-end gap-2">
@@ -615,7 +633,9 @@
                 <button onclick="closeChangelogModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
             <div id="changelog-body" class="p-6 overflow-y-auto text-sm text-slate-300 space-y-4">
-                <p><strong class="text-emerald-400 font-mono-digital">v1.6.0</strong> · 30 dic 2026 — Añadidos Block Blast Hockey (8×8) y Hockey Merge (Suika) con selector de juegos.</p>
+                <p><strong class="text-emerald-400 font-mono-digital">v1.7.1</strong> · 30 dic 2026 — Contraseña dinámica de administrador actualizada a (día del mes + 9101) y sin límite de longitud en el campo PIN.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.7.0</strong> · 30 dic 2026 — Récords Top 10 en todos los juegos, PIN dinámico sin pistas, opción de invertir colores del fondo Hero, editor de «Sobre mí» y log privado de mensajes con filtros en Ajustes.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.6.0</strong> · 30 dic 2026 — Añadidos Block Blast Hockey (8×8) y Hockey Merge (Suika) con selector de juegos.</p>
                 <p><strong class="text-slate-400 font-mono-digital">v1.5.1</strong> · 29 dic 2026 — Versión y fecha incluidas en el payload y plainText de Contacto + respaldo <code class="text-slate-200">assets/config.json</code>.</p>
                 <p><strong class="text-slate-400 font-mono-digital">v1.4.0</strong> · 29 dic 2026 — Pestaña de Ajustes protegida por PIN con persistencia local.</p>
             </div>
@@ -623,61 +643,104 @@
     </div>
 
     <script>
-        const APP_CONFIG = { name: "TuMejorWeb", version: "v1.6.0", releaseDate: "30 dic 2026" };
+        const APP_CONFIG = { name: "TuMejorWeb", version: "v1.7.1", releaseDate: "30 dic 2026", isLatest: true };
+        const SHARED_RECORDS_API_URL = "";
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[m]));
+        }
 
         // ==================== AJUSTES DEL SISTEMA ====================
         const SYS_KEY = "tumejoreweb_sys_settings_v1";
-        const PIN_HASH_KEY = "tumejoreweb_admin_pin_hash_v1";
-        const DEFAULT_PIN = "1234";
-        const DEFAULT_SETTINGS = { brandName: "TuMejorWeb", iconUrl: "assets/icono.png", bgUrl: "assets/fondo.png", bgPosition: "center", bgSize: "cover" };
-        let adminUnlocked = false, failedAttempts = 0, lockUntil = 0;
+        const MSG_LOG_KEY = "tumejoreweb_messages_log_v1";
+        const DEFAULT_ABOUT_ME = "¡Hola! Soy el creador de TuMejorWeb (Rafaismagic/tumejoreweb). Este espacio nació para compartir juegos clásicos, minijuegos de hockey patines, utilidades y registros verificados.";
+        const DEFAULT_SETTINGS = { brandName: "TuMejorWeb", iconUrl: "assets/icono.png", bgUrl: "assets/fondo.png", bgPosition: "center", bgSize: "cover", bgInvert: false, aboutMe: DEFAULT_ABOUT_ME };
+        let adminUnlocked = false, failedAttempts = 0, lockUntil = 0, activeMsgFilter = "all";
 
-        async function sha256Hex(text) {
-            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-            return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+        function getDynamicAdminPin() {
+            return String(new Date().getDate() + 9101);
         }
-        function loadSystemSettings() {
-            try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SYS_KEY) || "{}")) }; }
-            catch { return { ...DEFAULT_SETTINGS }; }
+
+        function loadLocalSettings() {
+            try {
+                const raw = localStorage.getItem(SYS_KEY);
+                return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : null;
+            } catch {
+                return null;
+            }
         }
+
         async function loadRepoConfigFallback() {
-            if (localStorage.getItem(SYS_KEY)) return loadSystemSettings();
+            const local = loadLocalSettings();
+            if (local) return local;
             try {
                 const res = await fetch("assets/config.json", { cache: "no-store" });
-                if (!res.ok) return DEFAULT_SETTINGS;
-                return { ...DEFAULT_SETTINGS, ...(await res.json()) };
-            } catch { return DEFAULT_SETTINGS; }
-        }
-        function applySystemSettings(cfg) {
-            const brandEl = document.getElementById("site-brand-name");
-            if (brandEl) brandEl.textContent = cfg.brandName || DEFAULT_SETTINGS.brandName;
-            const iconPath = (cfg.iconUrl || DEFAULT_SETTINGS.iconUrl).trim();
-            const logoImg = document.getElementById("nav-logo-img");
-            const fav = document.getElementById("dynamic-favicon");
-            if (logoImg) logoImg.src = iconPath;
-            if (fav) fav.href = iconPath;
-            const banner = document.getElementById("hero-banner");
-            if (banner) {
-                const fallback = "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.25), transparent 45%), radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.20), transparent 45%), linear-gradient(135deg, #0b1120 0%, #111827 50%, #0f172a 100%)";
-                const bg = (cfg.bgUrl || "").trim();
-                banner.style.backgroundImage = bg ? `url("${bg.replace(/"/g, "")}"), ${fallback}` : fallback;
-                banner.style.backgroundPosition = cfg.bgPosition || "center";
-                banner.style.backgroundSize = cfg.bgSize || "cover";
+                if (!res.ok) return { ...DEFAULT_SETTINGS };
+                const data = await res.json();
+                return { ...DEFAULT_SETTINGS, ...data };
+            } catch {
+                return { ...DEFAULT_SETTINGS };
             }
+        }
+
+        function applySystemSettings(cfg) {
+            const name = (cfg.brandName || DEFAULT_SETTINGS.brandName).trim();
+            const brandEl = document.getElementById("site-brand-name");
+            if (brandEl) brandEl.textContent = name;
+            document.title = `${name} · ${APP_CONFIG.version}`;
+
+            const icon = (cfg.iconUrl || DEFAULT_SETTINGS.iconUrl).trim();
+            const logoImg = document.getElementById("nav-logo-img");
+            if (logoImg && icon) logoImg.src = icon;
+            const fav = document.getElementById("dynamic-favicon");
+            if (fav && icon) fav.href = icon;
+
+            const bgLayer = document.getElementById("hero-bg-layer");
+            if (bgLayer) {
+                const bg = (cfg.bgUrl || "").trim();
+                bgLayer.style.backgroundImage = bg ? `url("${bg.replace(/"/g, "")}")` : "none";
+                bgLayer.style.backgroundPosition = cfg.bgPosition || "center";
+                bgLayer.style.backgroundSize = cfg.bgSize || "cover";
+                bgLayer.style.filter = cfg.bgInvert ? "invert(1)" : "none";
+            }
+
+            const aboutEl = document.getElementById("about-me-text");
+            if (aboutEl) aboutEl.textContent = (cfg.aboutMe || DEFAULT_ABOUT_ME).trim();
+
             document.getElementById("cfg-brand").value = cfg.brandName || "";
             document.getElementById("cfg-icon-url").value = cfg.iconUrl || "";
             document.getElementById("cfg-bg-url").value = cfg.bgUrl || "";
             document.getElementById("cfg-bg-pos").value = cfg.bgPosition || "center";
             document.getElementById("cfg-bg-size").value = cfg.bgSize || "cover";
+            document.getElementById("cfg-bg-invert").checked = Boolean(cfg.bgInvert);
+            document.getElementById("cfg-about-me").value = cfg.aboutMe || DEFAULT_ABOUT_ME;
         }
+
+        function showSettingsStatus(msg, isError = false) {
+            const el = document.getElementById("settings-status");
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `text-sm font-medium ${isError ? "text-red-400" : "text-emerald-400"}`;
+            el.classList.remove("hidden");
+        }
+
         function openAdminGate() {
-            if (adminUnlocked) return switchSection("ajustes");
+            if (adminUnlocked) {
+                renderMessagesLog();
+                return switchSection("ajustes");
+            }
             document.getElementById("admin-gate-error").classList.add("hidden");
             document.getElementById("admin-pin-input").value = "";
             document.getElementById("admin-gate-modal").classList.remove("hidden");
             document.getElementById("admin-pin-input").focus();
         }
-        function closeAdminGate() { document.getElementById("admin-gate-modal").classList.add("hidden"); }
+
+        function closeAdminGate() {
+            document.getElementById("admin-gate-modal").classList.add("hidden");
+        }
+
         async function verifyAdminPin(event) {
             event.preventDefault();
             const err = document.getElementById("admin-gate-error");
@@ -685,58 +748,176 @@
                 err.textContent = `Bloqueado. Espera ${Math.ceil((lockUntil - Date.now()) / 1000)}s.`;
                 return err.classList.remove("hidden");
             }
-            const pin = document.getElementById("admin-pin-input").value;
-            let stored = localStorage.getItem(PIN_HASH_KEY);
-            if (!stored) { stored = await sha256Hex(DEFAULT_PIN); localStorage.setItem(PIN_HASH_KEY, stored); }
-            if ((await sha256Hex(pin)) === stored) {
-                failedAttempts = 0; adminUnlocked = true; closeAdminGate(); switchSection("ajustes");
+            const pin = document.getElementById("admin-pin-input").value.trim();
+            if (pin === getDynamicAdminPin()) {
+                failedAttempts = 0;
+                adminUnlocked = true;
+                closeAdminGate();
+                renderMessagesLog();
+                switchSection("ajustes");
             } else {
-                if (++failedAttempts >= 3) { lockUntil = Date.now() + 30000; failedAttempts = 0; }
-                err.textContent = "PIN incorrecto."; err.classList.remove("hidden");
+                if (++failedAttempts >= 3) {
+                    lockUntil = Date.now() + 30000;
+                    failedAttempts = 0;
+                }
+                err.textContent = "PIN incorrecto.";
+                err.classList.remove("hidden");
             }
         }
-        function lockAdminSession() { adminUnlocked = false; switchSection("inicio"); }
+
+        function lockAdminSession() {
+            adminUnlocked = false;
+            switchSection("inicio");
+        }
+
         async function saveSystemSettings() {
             const cfg = {
                 brandName: (document.getElementById("cfg-brand").value || "").trim() || DEFAULT_SETTINGS.brandName,
                 iconUrl: (document.getElementById("cfg-icon-url").value || "").trim() || DEFAULT_SETTINGS.iconUrl,
                 bgUrl: (document.getElementById("cfg-bg-url").value || "").trim(),
                 bgPosition: document.getElementById("cfg-bg-pos").value || "center",
-                bgSize: document.getElementById("cfg-bg-size").value || "cover"
+                bgSize: document.getElementById("cfg-bg-size").value || "cover",
+                bgInvert: Boolean(document.getElementById("cfg-bg-invert").checked),
+                aboutMe: (document.getElementById("cfg-about-me").value || "").trim() || DEFAULT_ABOUT_ME
             };
             localStorage.setItem(SYS_KEY, JSON.stringify(cfg));
-            const newPin = document.getElementById("cfg-new-pin").value.trim();
-            if (newPin) {
-                if (newPin.length < 4) return showSettingsStatus("El PIN debe tener al menos 4 caracteres.", true);
-                localStorage.setItem(PIN_HASH_KEY, await sha256Hex(newPin));
-                document.getElementById("cfg-new-pin").value = "";
-            }
             applySystemSettings(cfg);
             showSettingsStatus("Ajustes guardados en el sistema.");
         }
-        function resetSystemSettings() { localStorage.setItem(SYS_KEY, JSON.stringify(DEFAULT_SETTINGS)); applySystemSettings(DEFAULT_SETTINGS); showSettingsStatus("Ajustes restablecidos."); }
+
         function exportSettingsJson() {
+            const cfg = loadLocalSettings() || DEFAULT_SETTINGS;
+            const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
             const a = document.createElement("a");
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(loadSystemSettings(), null, 2)], { type: "application/json" }));
-            a.download = "tumejoreweb-ajustes.json"; a.click();
-        }
-        function importSettingsJson(e) {
-            const file = e.target.files?.[0]; if (!file) return;
-            const r = new FileReader();
-            r.onload = () => {
-                try {
-                    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(String(r.result || "{}")) };
-                    localStorage.setItem(SYS_KEY, JSON.stringify(merged)); applySystemSettings(merged); showSettingsStatus("JSON importado.");
-                } catch { showSettingsStatus("JSON no válido.", true); }
-            };
-            r.readAsText(file);
-        }
-        function showSettingsStatus(msg, isError = false) {
-            const el = document.getElementById("settings-status");
-            el.textContent = msg; el.className = `text-sm font-medium ${isError ? "text-red-400" : "text-emerald-400"}`; el.classList.remove("hidden");
+            a.href = URL.createObjectURL(blob);
+            a.download = "config.json";
+            a.click();
+            URL.revokeObjectURL(a.href);
         }
 
-        // ==================== CONTACTO (v1.5.1+ versión en payload y plainText) ====================
+        function importSettingsJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = { ...DEFAULT_SETTINGS, ...JSON.parse(String(reader.result || "{}")) };
+                    localStorage.setItem(SYS_KEY, JSON.stringify(data));
+                    applySystemSettings(data);
+                    showSettingsStatus("Configuración importada correctamente.");
+                } catch {
+                    showSettingsStatus("Archivo JSON no válido.", true);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetSystemSettings() {
+            localStorage.removeItem(SYS_KEY);
+            applySystemSettings(DEFAULT_SETTINGS);
+            showSettingsStatus("Ajustes restablecidos a los valores por defecto.");
+        }
+
+        // ==================== COMPROBACIÓN DE VERSIÓN ====================
+        async function checkRemoteLatestVersion() {
+            const notice = document.getElementById("outdated-version-notice");
+            const text = document.getElementById("outdated-version-text");
+            if (!notice || !text) return;
+            if (!APP_CONFIG.isLatest) {
+                text.textContent = `Versión archivada (${APP_CONFIG.version}).`;
+                notice.classList.remove("hidden");
+                return;
+            }
+            try {
+                const res = await fetch("assets/version.json", { cache: "no-store" });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data?.latest && data.latest !== APP_CONFIG.version) {
+                    text.textContent = `Estás viendo ${APP_CONFIG.version}. Hay una nueva versión (${data.latest}).`;
+                    notice.classList.remove("hidden");
+                }
+            } catch {}
+        }
+
+        // ==================== LOG PRIVADO DE MENSAJES ====================
+        function loadMessagesLog() {
+            try {
+                const arr = JSON.parse(localStorage.getItem(MSG_LOG_KEY) || "[]");
+                return Array.isArray(arr) ? arr : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveMessagesLog(arr) {
+            try { localStorage.setItem(MSG_LOG_KEY, JSON.stringify(arr)); } catch {}
+        }
+
+        function addMessageToLog(entry) {
+            const log = loadMessagesLog();
+            log.unshift({ id: Date.now(), status: "pendiente", date: new Date().toLocaleString("es-ES"), ...entry });
+            saveMessagesLog(log);
+        }
+
+        function setMsgFilter(filter) {
+            activeMsgFilter = filter;
+            document.querySelectorAll(".msg-filter-btn").forEach(btn => {
+                const active = btn.dataset.filter === filter;
+                btn.className = `msg-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`;
+            });
+            renderMessagesLog();
+        }
+
+        function updateMessageStatus(id, status) {
+            const log = loadMessagesLog().map(m => m.id === id ? { ...m, status } : m);
+            saveMessagesLog(log);
+            renderMessagesLog();
+        }
+
+        function deleteMessageFromLog(id) {
+            saveMessagesLog(loadMessagesLog().filter(m => m.id !== id));
+            renderMessagesLog();
+        }
+
+        function clearMessagesLog() {
+            saveMessagesLog([]);
+            renderMessagesLog();
+        }
+
+        function renderMessagesLog() {
+            if (!adminUnlocked) return;
+            const box = document.getElementById("admin-messages-list");
+            if (!box) return;
+            const log = loadMessagesLog().filter(m => activeMsgFilter === "all" || m.status === activeMsgFilter);
+            if (!log.length) {
+                box.innerHTML = `<p class="text-xs text-slate-500 text-center py-4 bg-slate-950/60 border border-slate-800 rounded-xl">No hay mensajes en este grupo.</p>`;
+                return;
+            }
+            const badges = {
+                pendiente: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+                leida: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+                tratada: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+            };
+            box.innerHTML = log.map(m => `
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-white">${escapeHtml(m.alias)}</span>
+                            <span class="text-slate-500">${escapeHtml(m.date)} · ${escapeHtml(m.version || "")}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full border text-[11px] font-semibold ${badges[m.status] || badges.pendiente}">${escapeHtml(m.status)}</span>
+                    </div>
+                    <p class="text-sm text-slate-200 whitespace-pre-line">${escapeHtml(m.message)}</p>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <button type="button" onclick="updateMessageStatus(${m.id}, 'leida')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-600/40 text-blue-300 text-xs font-semibold cursor-pointer">Marcar leída</button>
+                        <button type="button" onclick="updateMessageStatus(${m.id}, 'tratada')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-600/40 text-emerald-300 text-xs font-semibold cursor-pointer">Marcar tratada</button>
+                        <button type="button" onclick="deleteMessageFromLog(${m.id})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-600/40 text-red-300 text-xs font-semibold cursor-pointer ml-auto">Borrar</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ==================== CONTACTO (guardado en log privado) ====================
         const CONTACT_ENDPOINT_URL = "";
         const contactOpenedAt = Date.now();
         let contactLastSentAt = 0;
@@ -761,12 +942,17 @@
             const payload = { version: APP_CONFIG.version, releaseDate: APP_CONFIG.releaseDate, alias, message };
             const plainText = `${APP_CONFIG.name} (${payload.version} · ${payload.releaseDate})\nApodo: ${payload.alias}\nMensaje: ${payload.message}`;
 
-            submitBtn.disabled = true; showFeedback("Enviando...");
+            submitBtn.disabled = true;
+            showFeedback("Enviando...");
             try {
+                addMessageToLog(payload);
+                if (adminUnlocked) renderMessagesLog();
                 if (!CONTACT_ENDPOINT_URL) {
                     feedback.dataset.plainText = plainText;
-                    showFeedback("Vista previa local en GitHub Pages: no se ha guardado ni enviado ningún mensaje.");
-                    form.reset(); contactLastSentAt = Date.now(); return;
+                    showFeedback("Mensaje registrado correctamente.");
+                    form.reset();
+                    contactLastSentAt = Date.now();
+                    return;
                 }
                 const res = await fetch(CONTACT_ENDPOINT_URL, {
                     method: "POST",
@@ -774,325 +960,520 @@
                     body: JSON.stringify({ ...payload, plainText })
                 });
                 if (!res.ok) throw new Error();
-                showFeedback("Mensaje enviado."); form.reset(); contactLastSentAt = Date.now();
-            } catch { showFeedback("No se ha podido enviar en este momento.", true); }
-            finally { submitBtn.disabled = false; }
+                showFeedback("Mensaje enviado.");
+                form.reset();
+                contactLastSentAt = Date.now();
+            } catch {
+                showFeedback("No se ha podido enviar en este momento.", true);
+            } finally {
+                submitBtn.disabled = false;
+            }
         }
 
         // ==================== SELECTOR DE JUEGOS ====================
-        let activeGameTab = "mines";
         function switchGameTab(tab) {
-            activeGameTab = tab;
             ["mines", "block", "merge"].forEach(id => {
-                document.getElementById(`game-${id}`)?.classList.toggle("hidden", id !== tab);
+                document.getElementById(`game-panel-${id}`)?.classList.toggle("hidden", id !== tab);
                 document.getElementById(`tab-${id}`)?.classList.toggle("active", id === tab);
             });
             if (tab !== "mines") stopClock(false);
             if (tab === "block" && !blockBoard.length) initBlockGame();
-            if (tab === "merge" && !mergeStarted) initMergeGame();
+            if (tab === "merge" && !mergeReady) initMergeGame();
         }
 
-        // ==================== 2A. BUSCAMINAS ====================
-        let elapsedSec = 0, holdSec = 0, tickId = null, rSeq = 0, lSeq = 0;
+        // ==================== RÉCORDS TOP 10 (BUSCAMINAS) ====================
         const RECORDS_STORAGE_KEY = "tumejoreweb_minesweeper_records_v1";
         const RECORD_SALT = "tmw-ms-v1";
-        const DIFFS = { easy: { rows: 9, cols: 9, mines: 10, label: "Fácil" }, medium: { rows: 16, cols: 16, mines: 40, label: "Medio" }, hard: { rows: 16, cols: 30, mines: 99, label: "Difícil" } };
+        const DIFFS = {
+            easy:   { rows: 9,  cols: 9,  mines: 10, label: "Fácil" },
+            medium: { rows: 16, cols: 16, mines: 40, label: "Medio" },
+            hard:   { rows: 16, cols: 30, mines: 99, label: "Difícil" }
+        };
         let currentDiff = "easy", grid = [], gameStarted = false, gameOver = false, flagMode = false, movesCount = 0;
+        let elapsedSec = 0, holdSec = 0, tickId = null, rSeq = 0, lSeq = 0;
 
-        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
         function loadAllRecords() {
-            try { const p = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY) || "{}"); return { easy: p.easy || [], medium: p.medium || [], hard: p.hard || [] }; }
-            catch { return { easy: [], medium: [], hard: [] }; }
+            try {
+                const parsed = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY) || "{}");
+                return {
+                    easy: Array.isArray(parsed.easy) ? parsed.easy : [],
+                    medium: Array.isArray(parsed.medium) ? parsed.medium : [],
+                    hard: Array.isArray(parsed.hard) ? parsed.hard : []
+                };
+            } catch {
+                return { easy: [], medium: [], hard: [] };
+            }
         }
-        function saveAllRecords(d) { try { localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(d)); } catch {} }
+
+        function saveAllRecords(data) {
+            try { localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(data)); } catch {}
+        }
+
         async function computeRecordRef(diff, timeSec, moves, player) {
-            const hex = await sha256Hex(`${RECORD_SALT}|${diff}|${timeSec}|${moves}|${player}`);
-            return `VER-${hex.slice(0,4).toUpperCase()}-${hex.slice(4,8).toUpperCase()}`;
+            const payload = `${RECORD_SALT}|${diff}|${timeSec}|${moves}|${player}`;
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+            const hex = Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+            return `VER-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
         }
+
         async function recordVictory(diff, timeSec, moves) {
-            const player = ((prompt("¡Victoria! Introduce tu apodo para el Top 10:", "Jugador") || "Jugador").trim().slice(0, 20)) || "Jugador";
+            const rawName = prompt("¡Victoria! Introduce tu apodo para el Top 10:", "Jugador");
+            const player = (rawName || "Jugador").trim().slice(0, 20) || "Jugador";
             const ref = await computeRecordRef(diff, timeSec, moves, player);
             const all = loadAllRecords();
-            all[diff].push({ player, time: timeSec, moves, ref });
+            all[diff].push({ player, time: timeSec, moves, ref, date: new Date().toISOString().slice(0, 10) });
             all[diff].sort((a, b) => a.time - b.time || a.moves - b.moves);
-            all[diff] = all[diff].slice(0, 10); saveAllRecords(all); renderRecordsTable();
+            all[diff] = all[diff].slice(0, 10);
+            saveAllRecords(all);
+            renderRecordsTable();
         }
-        async function copyRecordRef(ref) {
-            try { await navigator.clipboard.writeText(ref); alert(`Referencia copiada: ${ref}`); }
-            catch { alert(`Referencia: ${ref}`); }
-        }
+
         function renderRecordsTable() {
             const tbody = document.getElementById("records-tbody");
+            if (!tbody) return;
             const list = loadAllRecords()[currentDiff] || [];
-            if (!list.length) { tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500">Aún no hay récords en ${DIFFS[currentDiff].label}.</td></tr>`; return; }
-            tbody.innerHTML = list.map((r, i) => `<tr><td class="py-2 pr-2 font-mono-digital text-slate-400">${i+1}</td><td class="py-2 px-2 font-semibold text-white">${escapeHtml(r.player)}</td><td class="py-2 px-2 font-mono-digital text-emerald-400">${Number(r.time)}s</td><td class="py-2 px-2 font-mono-digital">${Number(r.moves)}</td><td class="py-2 px-2 font-mono-digital text-xs text-blue-300"><button type="button" onclick="copyRecordRef('${escapeHtml(r.ref)}')" class="underline decoration-dotted hover:text-blue-200 cursor-pointer">${escapeHtml(r.ref)}</button></td><td class="py-2 pl-2 text-right text-emerald-400">✓ Local</td></tr>`).join("");
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500">Aún no hay récords en ${DIFFS[currentDiff].label}.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((rec, i) => `
+                <tr>
+                    <td class="py-2 pr-2 font-mono-digital text-slate-400">${i + 1}</td>
+                    <td class="py-2 px-2 font-semibold text-white">${escapeHtml(rec.player)}</td>
+                    <td class="py-2 px-2 font-mono-digital text-emerald-400">${Number(rec.time)}s</td>
+                    <td class="py-2 px-2 font-mono-digital">${Number(rec.moves)}</td>
+                    <td class="py-2 px-2 font-mono-digital text-xs text-blue-300">${escapeHtml(rec.ref)}</td>
+                    <td class="py-2 pl-2 text-right text-emerald-400">✓ Local</td>
+                </tr>
+            `).join("");
         }
-        function clearCurrentDifficultyRecords() { const all = loadAllRecords(); all[currentDiff] = []; saveAllRecords(all); renderRecordsTable(); }
+
+        function clearCurrentDifficultyRecords() {
+            const all = loadAllRecords();
+            all[currentDiff] = [];
+            saveAllRecords(all);
+            renderRecordsTable();
+        }
+
         async function openVerifyModal() {
-            const refInput = (prompt("Pega la referencia (ej. VER-1A2B-3C4D):") || "").trim().toUpperCase();
+            const refInput = (prompt("Pega la referencia (ej. VER-1A2B-3C4D) para comprobar si existe en tu Top 10:") || "").trim().toUpperCase();
             if (!refInput) return;
             const all = loadAllRecords();
-            for (const diff of Object.keys(DIFFS)) for (const rec of all[diff]) {
-                if (rec.ref === refInput && (await computeRecordRef(diff, rec.time, rec.moves, rec.player)) === refInput) {
-                    return alert(`Válida: ${rec.player} · ${DIFFS[diff].label} · ${rec.time}s · ${rec.moves} movs.`);
+            for (const diff of Object.keys(DIFFS)) {
+                for (const rec of all[diff]) {
+                    const expected = await computeRecordRef(diff, rec.time, rec.moves, rec.player);
+                    if (rec.ref === refInput && expected === refInput) {
+                        alert(`Válida: ${rec.player} · ${DIFFS[diff].label} · ${rec.time}s · ${rec.moves} movs.`);
+                        return;
+                    }
                 }
             }
-            alert("No coincide con ningún récord guardado en este navegador.");
+            alert("No coincide con ningún récord guardado en este navegador (o fue alterado).");
         }
-        function syncClock() { const el = document.getElementById("timer"); if (el) el.textContent = String(Math.min(999, elapsedSec)).padStart(3, "0"); }
+
+        function syncClock() {
+            const el = document.getElementById("timer");
+            if (el) el.textContent = String(Math.min(999, elapsedSec)).padStart(3, "0");
+        }
+
         function runClock() {
             if (tickId) return;
-            tickId = setInterval(() => { if (holdSec > 0) { holdSec -= 1; return; } elapsedSec += 1; syncClock(); }, 1000);
+            tickId = setInterval(() => {
+                if (holdSec > 0) { holdSec -= 1; return; }
+                elapsedSec += 1;
+                syncClock();
+            }, 1000);
         }
-        function stopClock(reset = false) { clearInterval(tickId); tickId = null; if (reset) { elapsedSec = 0; holdSec = 0; rSeq = 0; lSeq = 0; syncClock(); } }
+
+        function stopClock(reset = false) {
+            clearInterval(tickId);
+            tickId = null;
+            if (reset) { elapsedSec = 0; holdSec = 0; rSeq = 0; lSeq = 0; syncClock(); }
+        }
+
         function onMineClick(isMine, button) {
             if (!isMine) { rSeq = 0; lSeq = 0; return; }
             if (button === 2) { rSeq = Math.min(3, rSeq + 1); return; }
-            if (button === 0 && rSeq === 3 && ++lSeq === 3) {
-                rSeq = 0; lSeq = 0; holdSec += 180; runClock();
-                const banner = document.getElementById("status-banner");
-                if (banner) { banner.textContent = `¡Enhorabuena! Código encontrado: +3 min de pausa (total: ${Math.ceil(holdSec / 60)} min).`; banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"; banner.classList.remove("hidden"); }
-                alert("¡Enhorabuena por descubrir el código! Tienes 3 minutos de pausa; luego el tiempo volverá a contar.");
+            if (button === 0 && rSeq === 3) {
+                lSeq += 1;
+                if (lSeq === 3) {
+                    rSeq = 0; lSeq = 0; holdSec += 180; runClock();
+                    const banner = document.getElementById("status-banner");
+                    if (banner) {
+                        banner.textContent = `¡Enhorabuena! Código encontrado: +3 min de pausa (total: ${Math.ceil(holdSec / 60)} min).`;
+                        banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                        banner.classList.remove("hidden");
+                    }
+                    alert("¡Enhorabuena por descubrir el código! Tienes 3 minutos de pausa; luego el tiempo volverá a contar.");
+                }
             } else if (button === 0) { rSeq = 0; lSeq = 0; }
         }
+
         function setDifficulty(diff) {
+            if (!DIFFS[diff]) return;
             currentDiff = diff;
             document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
             document.getElementById(`btn-${diff}`)?.classList.add("active");
-            document.getElementById("records-diff-label").textContent = DIFFS[diff].label; initGame();
+            const label = document.getElementById("records-diff-label");
+            if (label) label.textContent = DIFFS[diff].label;
+            initGame();
         }
+
         function toggleFlagMode() {
             flagMode = !flagMode;
             document.getElementById("flag-mode-btn")?.classList.toggle("active", flagMode);
             document.getElementById("flag-mode-icon").textContent = flagMode ? "🚩" : "⛏️";
             document.getElementById("flag-mode-text").textContent = flagMode ? "Modo: Bandera" : "Modo: Descubrir";
         }
+
         function initGame() {
             const { rows, cols, mines } = DIFFS[currentDiff];
-            stopClock(true); gameStarted = false; gameOver = false; movesCount = 0;
+            stopClock(true);
+            gameStarted = false; gameOver = false; movesCount = 0;
             document.getElementById("reset-btn").textContent = "🙂";
             document.getElementById("status-banner")?.classList.add("hidden");
-            grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => ({ r, c, mine: false, revealed: false, flagged: false, adj: 0 })));
+            grid = Array.from({ length: rows }, (_, r) =>
+                Array.from({ length: cols }, (_, c) => ({ r, c, mine: false, revealed: false, flagged: false, adj: 0 }))
+            );
             let placed = 0;
-            while (placed < mines) { const r = Math.floor(Math.random() * rows), c = Math.floor(Math.random() * cols); if (!grid[r][c].mine) { grid[r][c].mine = true; placed += 1; } }
-            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-                if (grid[r][c].mine) continue;
-                let count = 0;
-                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r+dr, nc = c+dc; if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc].mine) count += 1; }
-                grid[r][c].adj = count;
+            while (placed < mines) {
+                const r = Math.floor(Math.random() * rows), c = Math.floor(Math.random() * cols);
+                if (!grid[r][c].mine) { grid[r][c].mine = true; placed += 1; }
             }
-            updateMineCounter(); renderBoard(); renderRecordsTable();
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (grid[r][c].mine) continue;
+                    let count = 0;
+                    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                        const nr = r + dr, nc = c + dc;
+                        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc].mine) count += 1;
+                    }
+                    grid[r][c].adj = count;
+                }
+            }
+            updateMineCounter();
+            renderBoard();
+            renderRecordsTable();
         }
+
         function updateMineCounter() {
-            let flags = 0; grid.forEach(row => row.forEach(cell => { if (cell.flagged) flags += 1; }));
-            const left = Math.max(-99, DIFFS[currentDiff].mines - flags);
-            document.getElementById("mine-counter").textContent = (left < 0 ? "-" : "") + String(Math.abs(left)).padStart(3, "0");
+            const { mines } = DIFFS[currentDiff];
+            let flags = 0;
+            grid.forEach(row => row.forEach(cell => { if (cell.flagged) flags += 1; }));
+            const left = Math.max(-99, mines - flags);
+            const el = document.getElementById("mine-counter");
+            if (el) el.textContent = (left < 0 ? "-" : "") + String(Math.abs(left)).padStart(3, "0");
         }
+
         function renderBoard() {
             const { rows, cols } = DIFFS[currentDiff];
             const board = document.getElementById("board");
-            board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`; board.innerHTML = "";
-            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-                const cell = grid[r][c], btn = document.createElement("button");
-                btn.type = "button"; btn.className = "cell " + (cell.revealed ? "cell-revealed" : "cell-hidden");
-                if (cell.revealed) { if (cell.mine) { btn.textContent = "💣"; btn.classList.add("cell-mine-hit"); } else if (cell.adj > 0) { btn.textContent = cell.adj; btn.classList.add(`num-${cell.adj}`); } }
-                else if (cell.flagged) btn.textContent = "🚩";
-                btn.addEventListener("mousedown", (e) => { if (e.button === 2) onMineClick(cell.mine, 2); });
-                btn.addEventListener("contextmenu", (e) => { e.preventDefault(); if (gameOver || cell.revealed) return; cell.flagged = !cell.flagged; updateMineCounter(); renderBoard(); });
-                btn.addEventListener("click", () => {
-                    onMineClick(cell.mine, 0); if (gameOver) return;
-                    if (flagMode) { if (!cell.revealed) { cell.flagged = !cell.flagged; updateMineCounter(); renderBoard(); } return; }
-                    if (cell.flagged || cell.revealed) return;
-                    if (!gameStarted) { gameStarted = true; runClock(); }
-                    movesCount += 1; revealCell(r, c); checkWin();
-                });
-                board.appendChild(btn);
+            if (!board) return;
+            board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+            board.innerHTML = "";
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const cell = grid[r][c];
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "cell " + (cell.revealed ? "cell-revealed" : "cell-hidden");
+                    if (cell.revealed) {
+                        if (cell.mine) { btn.textContent = "💣"; btn.classList.add("cell-mine-hit"); }
+                        else if (cell.adj > 0) { btn.textContent = cell.adj; btn.classList.add(`num-${cell.adj}`); }
+                    } else if (cell.flagged) btn.textContent = "🚩";
+                    btn.addEventListener("mousedown", e => { if (e.button === 2) onMineClick(cell.mine, 2); });
+                    btn.addEventListener("contextmenu", e => {
+                        e.preventDefault();
+                        if (gameOver || cell.revealed) return;
+                        cell.flagged = !cell.flagged; updateMineCounter(); renderBoard();
+                    });
+                    btn.addEventListener("click", () => {
+                        onMineClick(cell.mine, 0);
+                        if (gameOver) return;
+                        if (flagMode) { if (!cell.revealed) { cell.flagged = !cell.flagged; updateMineCounter(); renderBoard(); } return; }
+                        if (cell.flagged || cell.revealed) return;
+                        if (!gameStarted) { gameStarted = true; runClock(); }
+                        movesCount += 1;
+                        revealCell(r, c);
+                        checkWin();
+                    });
+                    board.appendChild(btn);
+                }
             }
         }
+
         function revealCell(r, c) {
-            const { rows, cols } = DIFFS[currentDiff], cell = grid[r][c];
-            if (cell.revealed || cell.flagged) return; cell.revealed = true;
+            const { rows, cols } = DIFFS[currentDiff];
+            const cell = grid[r][c];
+            if (cell.revealed || cell.flagged) return;
+            cell.revealed = true;
             if (cell.mine) {
-                gameOver = true; stopClock(false); document.getElementById("reset-btn").textContent = "😵";
-                grid.forEach(row => row.forEach(item => { if (item.mine) item.revealed = true; })); renderBoard();
+                gameOver = true; stopClock(false);
+                document.getElementById("reset-btn").textContent = "😵";
+                grid.forEach(row => row.forEach(item => { if (item.mine) item.revealed = true; }));
+                renderBoard();
                 const banner = document.getElementById("status-banner");
-                banner.textContent = "¡Boom! Has pisado una mina."; banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-red-500/20 text-red-300 border border-red-500/40"; banner.classList.remove("hidden"); return;
+                if (banner) {
+                    banner.textContent = "¡Boom! Has pisado una mina.";
+                    banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-red-500/20 text-red-300 border border-red-500/40";
+                    banner.classList.remove("hidden");
+                }
+                return;
             }
-            if (cell.adj === 0) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r+dr, nc = c+dc; if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) revealCell(nr, nc); }
+            if (cell.adj === 0) {
+                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) revealCell(nr, nc);
+                }
+            }
             renderBoard();
         }
+
         async function checkWin() {
             if (gameOver) return;
             const { rows, cols, mines } = DIFFS[currentDiff];
-            let revealedSafe = 0; grid.forEach(row => row.forEach(cell => { if (!cell.mine && cell.revealed) revealedSafe += 1; }));
-            if (revealedSafe === rows * cols - mines) {
-                gameOver = true; stopClock(false); const finalTime = elapsedSec, finalMoves = movesCount;
+            let safe = 0;
+            grid.forEach(row => row.forEach(cell => { if (!cell.mine && cell.revealed) safe += 1; }));
+            if (safe === rows * cols - mines) {
+                gameOver = true; stopClock(false);
+                const finalTime = elapsedSec, finalMoves = movesCount;
                 document.getElementById("reset-btn").textContent = "😎";
                 const banner = document.getElementById("status-banner");
-                banner.textContent = `¡Victoria! Tiempo: ${finalTime}s · Movimientos: ${finalMoves}.`; banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"; banner.classList.remove("hidden");
+                if (banner) {
+                    banner.textContent = `¡Victoria! Tiempo: ${finalTime}s · Movimientos: ${finalMoves}.`;
+                    banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+                    banner.classList.remove("hidden");
+                }
                 await recordVictory(currentDiff, finalTime, finalMoves);
             }
         }
 
-        // ==================== 2B. BLOCK BLAST HOCKEY ====================
+        // ==================== RÉCORDS TOP 10 (BLOCK BLAST & MERGE) ====================
+        function getScoreRecordsKey(game) {
+            return game === "block" ? "tmw_block_records_v1" : "tmw_merge_records_v1";
+        }
+        function loadScoreRecords(game) {
+            try {
+                const arr = JSON.parse(localStorage.getItem(getScoreRecordsKey(game)) || "[]");
+                return Array.isArray(arr) ? arr : [];
+            } catch {
+                return [];
+            }
+        }
+        function saveScoreRecord(game, score) {
+            if (score <= 0) return;
+            const rawName = prompt(`¡Partida terminada (${score} pts)! Introduce tu apodo para el Top 10:`, "Jugador");
+            const player = (rawName || "Jugador").trim().slice(0, 20) || "Jugador";
+            const list = loadScoreRecords(game);
+            list.push({ player, score, date: new Date().toLocaleDateString("es-ES") });
+            list.sort((a, b) => b.score - a.score);
+            localStorage.setItem(getScoreRecordsKey(game), JSON.stringify(list.slice(0, 10)));
+            renderScoreRecords(game);
+        }
+        function clearScoreRecords(game) {
+            localStorage.removeItem(getScoreRecordsKey(game));
+            renderScoreRecords(game);
+        }
+        function renderScoreRecords(game) {
+            const tbody = document.getElementById(`${game}-records-tbody`);
+            if (!tbody) return;
+            const list = loadScoreRecords(game);
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-3 text-center text-slate-500">Aún no hay récords guardados.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((r, i) => `
+                <tr>
+                    <td class="py-1.5 pr-2 font-mono-digital text-slate-400">${i + 1}</td>
+                    <td class="py-1.5 px-2 font-semibold text-white">${escapeHtml(r.player)}</td>
+                    <td class="py-1.5 px-2 font-mono-digital text-emerald-400">${Number(r.score)}</td>
+                    <td class="py-1.5 pl-2 text-right text-slate-400">${escapeHtml(r.date || "")}</td>
+                </tr>
+            `).join("");
+        }
+
+        // ==================== BLOCK BLAST HOCKEY (8x8) ====================
         const BLOCK_SHAPES = [
-            { m: [[1]], color: "#38bdf8" },
-            { m: [[1,1]], color: "#2563eb" },
-            { m: [[1],[1]], color: "#2563eb" },
-            { m: [[1,1,1]], color: "#10b981" },
-            { m: [[1,1],[1,1]], color: "#f59e0b" },
-            { m: [[1,0],[1,1]], color: "#ef4444" },
-            { m: [[1,1,0],[0,1,1]], color: "#a855f7" }
+            [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]],
+            [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[1, 1, 1], [0, 1, 0]], [[1, 1, 1, 1]]
         ];
-        let blockBoard = [], blockTray = [], selectedPieceIdx = 0, blockScore = 0;
-        const BLOCK_BEST_KEY = "tmw_block_best_v1";
+        const BLOCK_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#06b6d4"];
+        let blockBoard = [], blockTray = [], selectedBlockIdx = 0, blockScore = 0;
 
         function initBlockGame() {
-            blockBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
-            blockScore = 0; selectedPieceIdx = 0;
+            blockBoard = Array.from({ length: 8 }, () => Array(8).fill(""));
+            blockScore = 0;
+            selectedBlockIdx = 0;
             document.getElementById("block-status")?.classList.add("hidden");
-            spawnBlockTray(); renderBlockGame();
+            refillBlockTray();
+            renderBlockGame();
         }
-        function spawnBlockTray() {
-            blockTray = Array.from({ length: 3 }, () => BLOCK_SHAPES[Math.floor(Math.random() * BLOCK_SHAPES.length)]);
-            selectedPieceIdx = 0;
+
+        function refillBlockTray() {
+            blockTray = Array.from({ length: 3 }, () => ({
+                shape: BLOCK_SHAPES[Math.floor(Math.random() * BLOCK_SHAPES.length)],
+                color: BLOCK_COLORS[Math.floor(Math.random() * BLOCK_COLORS.length)]
+            }));
+            selectedBlockIdx = 0;
         }
+
         function canPlaceBlock(shape, r0, c0) {
-            for (let r = 0; r < shape.m.length; r++) for (let c = 0; c < shape.m[r].length; c++) {
-                if (!shape.m[r][c]) continue;
-                const nr = r0 + r, nc = c0 + c;
-                if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8 || blockBoard[nr][nc]) return false;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[0].length; c++) {
+                    if (!shape[r][c]) continue;
+                    const nr = r0 + r, nc = c0 + c;
+                    if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8 || blockBoard[nr][nc]) return false;
+                }
             }
             return true;
         }
-        function placeBlockAt(r0, c0) {
-            const piece = blockTray[selectedPieceIdx];
-            if (!piece || !canPlaceBlock(piece, r0, c0)) return;
-            let cellsPlaced = 0;
-            for (let r = 0; r < piece.m.length; r++) for (let c = 0; c < piece.m[r].length; c++) {
-                if (piece.m[r][c]) { blockBoard[r0 + r][c0 + c] = piece.color; cellsPlaced += 1; }
-            }
-            blockTray[selectedPieceIdx] = null;
-            blockScore += cellsPlaced * 10;
 
+        function placeBlockAt(r0, c0) {
+            const piece = blockTray[selectedBlockIdx];
+            if (!piece || !canPlaceBlock(piece.shape, r0, c0)) return;
+            for (let r = 0; r < piece.shape.length; r++) {
+                for (let c = 0; c < piece.shape[0].length; c++) {
+                    if (piece.shape[r][c]) {
+                        blockBoard[r0 + r][c0 + c] = piece.color;
+                        blockScore += 1;
+                    }
+                }
+            }
+            blockTray[selectedBlockIdx] = null;
             const fullRows = [], fullCols = [];
             for (let r = 0; r < 8; r++) if (blockBoard[r].every(Boolean)) fullRows.push(r);
             for (let c = 0; c < 8; c++) if (blockBoard.every(row => row[c])) fullCols.push(c);
-            fullRows.forEach(r => blockBoard[r].fill(null));
-            fullCols.forEach(c => { for (let r = 0; r < 8; r++) blockBoard[r][c] = null; });
-            const lines = fullRows.length + fullCols.length;
-            if (lines > 0) blockScore += lines * 80 * lines;
+            fullRows.forEach(r => blockBoard[r].fill(""));
+            fullCols.forEach(c => blockBoard.forEach(row => row[c] = ""));
+            const cleared = fullRows.length + fullCols.length;
+            if (cleared > 0) blockScore += cleared * 10;
 
-            const best = Math.max(Number(localStorage.getItem(BLOCK_BEST_KEY) || 0), blockScore);
-            localStorage.setItem(BLOCK_BEST_KEY, String(best));
-
-            if (blockTray.every(p => p === null)) spawnBlockTray();
-            else { const nextIdx = blockTray.findIndex(Boolean); if (nextIdx !== -1) selectedPieceIdx = nextIdx; }
+            if (blockTray.every(p => !p)) refillBlockTray();
+            else selectedBlockIdx = blockTray.findIndex(p => p);
 
             const remaining = blockTray.filter(Boolean);
             const anyMove = remaining.some(p => {
-                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (canPlaceBlock(p, r, c)) return true;
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (canPlaceBlock(p.shape, r, c)) return true;
                 return false;
             });
             const statusEl = document.getElementById("block-status");
             if (!anyMove && remaining.length) {
-                statusEl.textContent = `¡Sin hueco! Puntuación final: ${blockScore}`; statusEl.classList.remove("hidden");
-            } else statusEl.classList.add("hidden");
+                statusEl.textContent = `¡Sin hueco! Puntuación final: ${blockScore}`;
+                statusEl.classList.remove("hidden");
+                saveScoreRecord("block", blockScore);
+            } else {
+                statusEl.classList.add("hidden");
+            }
             renderBlockGame();
         }
+
         function renderBlockGame() {
-            document.getElementById("block-score").textContent = String(blockScore);
-            document.getElementById("block-best").textContent = localStorage.getItem(BLOCK_BEST_KEY) || "0";
-            const gridEl = document.getElementById("block-grid"); gridEl.innerHTML = "";
-            const activePiece = blockTray[selectedPieceIdx];
-            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-                const cell = document.createElement("button"); cell.type = "button"; cell.className = "rink-cell";
-                if (blockBoard[r][c]) cell.style.backgroundColor = blockBoard[r][c];
-                cell.addEventListener("mouseenter", () => {
-                    if (!activePiece) return;
-                    const ok = canPlaceBlock(activePiece, r, c);
-                    for (let dr = 0; dr < activePiece.m.length; dr++) for (let dc = 0; dc < activePiece.m[dr].length; dc++) {
-                        if (!activePiece.m[dr][dc]) continue;
-                        const idx = (r + dr) * 8 + (c + dc);
-                        if (gridEl.children[idx]) gridEl.children[idx].classList.add(ok ? "preview-ok" : "preview-no");
+            const scoreEl = document.getElementById("block-score");
+            if (scoreEl) scoreEl.textContent = String(blockScore);
+            const boardEl = document.getElementById("block-board");
+            if (boardEl) {
+                boardEl.innerHTML = "";
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const cell = document.createElement("button");
+                        cell.type = "button";
+                        cell.className = "aspect-square rounded-md border border-slate-800 transition cursor-pointer";
+                        cell.style.backgroundColor = blockBoard[r][c] || "#1e293b";
+                        cell.onclick = () => placeBlockAt(r, c);
+                        boardEl.appendChild(cell);
                     }
-                });
-                cell.addEventListener("mouseleave", () => Array.from(gridEl.children).forEach(el => el.classList.remove("preview-ok", "preview-no")));
-                cell.addEventListener("click", () => placeBlockAt(r, c));
-                gridEl.appendChild(cell);
+                }
             }
-            const trayEl = document.getElementById("block-tray"); trayEl.innerHTML = "";
-            blockTray.forEach((p, idx) => {
-                const card = document.createElement("button"); card.type = "button";
-                card.className = "piece-card flex items-center justify-center min-h-[76px] " + (idx === selectedPieceIdx && p ? "selected" : "");
-                if (!p) { card.innerHTML = `<span class="text-xs text-slate-600">Usada</span>`; return trayEl.appendChild(card); }
-                const mini = document.createElement("div");
-                mini.style.display = "grid"; mini.style.gridTemplateColumns = `repeat(${p.m[0].length}, 14px)`; mini.style.gap = "2px";
-                p.m.forEach(row => row.forEach(v => {
-                    const d = document.createElement("div"); d.style.width = "14px"; d.style.height = "14px"; d.style.borderRadius = "3px";
-                    d.style.background = v ? p.color : "transparent"; mini.appendChild(d);
-                }));
-                card.appendChild(mini); card.addEventListener("click", () => { selectedPieceIdx = idx; renderBlockGame(); });
-                trayEl.appendChild(card);
-            });
+            const trayEl = document.getElementById("block-tray");
+            if (trayEl) {
+                trayEl.innerHTML = "";
+                blockTray.forEach((piece, idx) => {
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = `p-3 rounded-xl border flex items-center justify-center min-h-[76px] cursor-pointer ${idx === selectedBlockIdx ? "border-blue-400 bg-blue-500/15" : "border-slate-700 bg-slate-950"}`;
+                    if (!piece) { card.disabled = true; card.classList.add("opacity-30"); }
+                    else {
+                        card.onclick = () => { selectedBlockIdx = idx; renderBlockGame(); };
+                        const mini = document.createElement("div");
+                        mini.className = "grid gap-1";
+                        mini.style.gridTemplateColumns = `repeat(${piece.shape[0].length}, 14px)`;
+                        piece.shape.forEach(row => row.forEach(v => {
+                            const d = document.createElement("div");
+                            d.className = "w-3.5 h-3.5 rounded-sm";
+                            d.style.backgroundColor = v ? piece.color : "transparent";
+                            mini.appendChild(d);
+                        }));
+                        card.appendChild(mini);
+                    }
+                    trayEl.appendChild(card);
+                });
+            }
         }
 
-        // ==================== 2C. HOCKEY MERGE (SUIKA) ====================
-        const MERGE_ITEMS = [
-            { r: 14, emoji: "⚫", pts: 2 }, { r: 19, emoji: "⚪", pts: 4 }, { r: 24, emoji: "🔵", pts: 8 },
-            { r: 29, emoji: "🧤", pts: 16 }, { r: 34, emoji: "⛑️", pts: 32 }, { r: 39, emoji: "🛼", pts: 64 },
-            { r: 44, emoji: "🏒", pts: 128 }, { r: 50, emoji: "🥅", pts: 256 }, { r: 58, emoji: "🏆", pts: 512 }
+        // ==================== HOCKEY MERGE (SUIKA) ====================
+        const MERGE_LEVELS = [
+            { r: 16, icon: "⚫", color: "#334155", pts: 2 },
+            { r: 22, icon: "⚪", color: "#94a3b8", pts: 4 },
+            { r: 28, icon: "🔵", color: "#2563eb", pts: 8 },
+            { r: 34, icon: "🧤", color: "#0ea5e9", pts: 16 },
+            { r: 40, icon: "⛑️", color: "#10b981", pts: 32 },
+            { r: 46, icon: "🛼", color: "#f59e0b", pts: 64 },
+            { r: 54, icon: "🏒", color: "#ef4444", pts: 128 },
+            { r: 62, icon: "🥅", color: "#a855f7", pts: 256 },
+            { r: 70, icon: "🏆", color: "#eab308", pts: 512 }
         ];
-        const MERGE_BEST_KEY = "tmw_merge_best_v1";
-        let mergeStarted = false, mergeBalls = [], mergeScore = 0, mergeDropX = 180, mergeNextTier = 0, mergeCooldown = 0, mergeOver = false, mergeRaf = null;
+        let mergeReady = false, mergeBalls = [], mergeScore = 0, mergeNext = 0, mergeOver = false, mergeRaf = null;
 
         function initMergeGame() {
-            mergeStarted = true; mergeBalls = []; mergeScore = 0; mergeNextTier = 0; mergeCooldown = 0; mergeOver = false;
-            document.getElementById("merge-status")?.classList.add("hidden");
+            mergeReady = true; mergeBalls = []; mergeScore = 0; mergeOver = false;
+            mergeNext = Math.floor(Math.random() * 3);
             document.getElementById("merge-score").textContent = "0";
-            document.getElementById("merge-best").textContent = localStorage.getItem(MERGE_BEST_KEY) || "0";
+            document.getElementById("merge-next").textContent = MERGE_LEVELS[mergeNext].icon;
+            document.getElementById("merge-status").classList.add("hidden");
             const canvas = document.getElementById("merge-canvas");
-            const updateX = (e) => {
-                const rect = canvas.getBoundingClientRect();
-                const clientX = e.touches?.[0]?.clientX ?? e.clientX;
-                mergeDropX = Math.max(32, Math.min(canvas.width - 32, ((clientX - rect.left) / rect.width) * canvas.width));
-            };
-            canvas.onpointermove = updateX;
-            canvas.onpointerdown = (e) => {
-                updateX(e);
-                if (mergeOver || mergeCooldown > 0) return;
-                const item = MERGE_ITEMS[mergeNextTier];
-                mergeBalls.push({ x: mergeDropX, y: 54, vx: 0, vy: 1.5, tier: mergeNextTier, r: item.r });
-                mergeNextTier = Math.floor(Math.random() * 3); mergeCooldown = 26;
-            };
-            if (mergeRaf) cancelAnimationFrame(mergeRaf);
-            mergeLoop();
+            if (canvas && !canvas.dataset.bound) {
+                canvas.dataset.bound = "1";
+                canvas.addEventListener("pointerdown", e => {
+                    if (mergeOver) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const x = Math.max(24, Math.min(canvas.width - 24, (e.clientX - rect.left) * (canvas.width / rect.width)));
+                    const lvl = mergeNext;
+                    mergeBalls.push({ x, y: 36, vx: 0, vy: 1, lvl, r: MERGE_LEVELS[lvl].r });
+                    mergeNext = Math.floor(Math.random() * 3);
+                    document.getElementById("merge-next").textContent = MERGE_LEVELS[mergeNext].icon;
+                });
+            }
+            if (!mergeRaf) loopMerge();
         }
-        function mergeLoop() {
-            const canvas = document.getElementById("merge-canvas"); if (!canvas) return;
+
+        function loopMerge() {
+            mergeRaf = requestAnimationFrame(loopMerge);
+            const canvas = document.getElementById("merge-canvas");
+            if (!canvas || document.getElementById("game-panel-merge").classList.contains("hidden")) return;
             const ctx = canvas.getContext("2d");
+            const W = canvas.width, H = canvas.height;
             if (!mergeOver) {
-                if (mergeCooldown > 0) mergeCooldown -= 1;
                 for (let i = 0; i < mergeBalls.length; i++) {
-                    const b = mergeBalls[i]; b.vy += 0.34; b.x += b.vx; b.y += b.vy; b.vx *= 0.99;
-                    if (b.x - b.r < 8) { b.x = 8 + b.r; b.vx *= -0.5; }
-                    if (b.x + b.r > canvas.width - 8) { b.x = canvas.width - 8 - b.r; b.vx *= -0.5; }
-                    if (b.y + b.r > canvas.height - 8) { b.y = canvas.height - 8 - b.r; b.vy *= -0.35; }
+                    const b = mergeBalls[i];
+                    b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.vx *= 0.99;
+                    if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.5; }
+                    if (b.x + b.r > W) { b.x = W - b.r; b.vx *= -0.5; }
+                    if (b.y + b.r > H) { b.y = H - b.r; b.vy *= -0.35; }
                 }
-                for (let i = 0; i < mergeBalls.length; i++) for (let j = i + 1; j < mergeBalls.length; j++) {
-                    const a = mergeBalls[i], b = mergeBalls[j]; if (!a || !b) continue;
-                    const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minDist = a.r + b.r;
-                    if (dist < minDist && dist > 0.001) {
-                        if (a.tier === b.tier && a.tier < MERGE_ITEMS.length - 1) {
-                            const nextTier = a.tier + 1, item = MERGE_ITEMS[nextTier];
-                            mergeBalls[i] = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: 0, vy: -1, tier: nextTier, r: item.r };
-                            mergeBalls.splice(j, 1); j -= 1;
-                            mergeScore += item.pts; document.getElementById("merge-score").textContent = String(mergeScore);
-                            const best = Math.max(Number(localStorage.getItem(MERGE_BEST_KEY) || 0), mergeScore);
-                            localStorage.setItem(MERGE_BEST_KEY, String(best));
-                            document.getElementById("merge-best").textContent = String(best);
-                        } else {
-                            const nx = dx / dist, ny = dy / dist, overlap = (minDist - dist) * 0.5;
+                for (let i = 0; i < mergeBalls.length; i++) {
+                    for (let j = i + 1; j < mergeBalls.length; j++) {
+                        const a = mergeBalls[i], b = mergeBalls[j];
+                        const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
+                        if (dist > 0 && dist < minD) {
+                            if (a.lvl === b.lvl && a.lvl < MERGE_LEVELS.length - 1) {
+                                const nl = a.lvl + 1;
+                                mergeBalls.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: 0, vy: -2, lvl: nl, r: MERGE_LEVELS[nl].r });
+                                mergeScore += MERGE_LEVELS[nl].pts;
+                                document.getElementById("merge-score").textContent = String(mergeScore);
+                                mergeBalls.splice(j, 1); mergeBalls.splice(i, 1);
+                                i = Math.max(-1, i - 1); break;
+                            }
+                            const nx = dx / dist, ny = dy / dist, overlap = (minD - dist) * 0.5;
                             a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
                         }
                     }
@@ -1100,28 +1481,26 @@
                 if (mergeBalls.some(b => b.vy > -1 && b.y - b.r < 92 && Math.abs(b.vy) < 1.8)) {
                     mergeOver = true;
                     const st = document.getElementById("merge-status");
-                    st.textContent = `¡Pista llena! Puntuación final: ${mergeScore}`; st.classList.remove("hidden");
+                    st.textContent = `¡Pista llena! Puntuación final: ${mergeScore}`;
+                    st.classList.remove("hidden");
+                    saveScoreRecord("merge", mergeScore);
                 }
             }
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = "rgba(239, 68, 68, 0.55)"; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(8, 96); ctx.lineTo(canvas.width - 8, 96); ctx.stroke(); ctx.setLineDash([]);
-            if (!mergeOver) {
-                const nextItem = MERGE_ITEMS[mergeNextTier];
-                ctx.font = `${nextItem.r * 1.35}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(nextItem.emoji, mergeDropX, 46);
-            }
+            ctx.clearRect(0, 0, W, H);
+            ctx.strokeStyle = "rgba(248, 113, 113, 0.35)"; ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(0, 88); ctx.lineTo(W, 88); ctx.stroke(); ctx.setLineDash([]);
             mergeBalls.forEach(b => {
-                const item = MERGE_ITEMS[b.tier];
+                const info = MERGE_LEVELS[b.lvl];
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-                ctx.fillStyle = "rgba(30, 58, 138, 0.55)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#60a5fa"; ctx.stroke();
-                ctx.font = `${b.r * 1.25}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(item.emoji, b.x, b.y + 1);
+                ctx.fillStyle = info.color; ctx.fill();
+                ctx.font = `${Math.round(b.r * 1.1)}px sans-serif`;
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(info.icon, b.x, b.y + 1);
             });
-            mergeRaf = requestAnimationFrame(mergeLoop);
         }
 
-        // ==================== NAVEGACIÓN & LOGO ====================
+        // ==================== NAVEGACIÓN Y MODALES ====================
         function switchSection(sectionId) {
-            if (sectionId === "ajustes" && !adminUnlocked) return openAdminGate();
             document.querySelectorAll(".page-section").forEach(el => el.classList.add("hidden"));
             document.getElementById(`section-${sectionId}`)?.classList.remove("hidden");
             document.querySelectorAll(".nav-link").forEach(btn => btn.classList.toggle("active", btn.dataset.section === sectionId));
@@ -1131,8 +1510,8 @@
         function openChangelogModal() { document.getElementById("changelog-modal")?.classList.remove("hidden"); }
         function closeChangelogModal() { document.getElementById("changelog-modal")?.classList.add("hidden"); }
         function handleLogoError() {
-            const c = document.getElementById("nav-logo-container");
-            if (c) c.innerHTML = `<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+            const container = document.getElementById("nav-logo-container");
+            if (container) container.innerHTML = `<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
         }
 
         window.addEventListener("DOMContentLoaded", async () => {
@@ -1140,6 +1519,9 @@
             applySystemSettings(cfg);
             initGame();
             renderRecordsTable();
+            renderScoreRecords("block");
+            renderScoreRecords("merge");
+            await checkRemoteLatestVersion();
         });
     </script>
 </body>
