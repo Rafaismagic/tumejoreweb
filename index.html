@@ -367,7 +367,7 @@
 
                     <p id="block-status" class="hidden text-sm font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-4 py-2 rounded-xl"></p>
 
-                    <div id="block-board" class="grid grid-cols-8 gap-1 p-2.5 rounded-2xl bg-slate-950 border border-slate-700 w-full max-w-[360px]"></div>
+                    <div id="block-board" class="grid grid-cols-8 gap-1 p-2.5 rounded-2xl bg-slate-950 border border-slate-700 w-full max-w-[360px]" onmouseleave="clearBlockPreview()"></div>
 
                     <div class="w-full max-w-md">
                         <p class="text-xs text-slate-400 text-center mb-2">Piezas disponibles</p>
@@ -399,7 +399,7 @@
                 <div id="game-panel-merge" class="hidden w-full flex flex-col items-center gap-4">
                     <header class="text-center">
                         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🛼 Hockey Merge (Suika)</h2>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Toca o haz clic en la pista para soltar bolas y equipación. ¡Dos iguales se fusionan!</p>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Toca o haz clic en la pista para soltar bolas y equipación. ¡Dos iguales se fusionan! Cuidado con la 💣 con cuenta atrás.</p>
                     </header>
 
                     <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 px-5 py-2.5 rounded-2xl">
@@ -414,7 +414,20 @@
                         <button onclick="initMergeGame()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">Reiniciar</button>
                     </div>
 
-                    <canvas id="merge-canvas" width="360" height="460" class="w-full max-w-[360px] rounded-2xl border-2 border-blue-500/40 bg-slate-950 shadow-2xl touch-none cursor-pointer"></canvas>
+                    <div class="w-full max-w-[540px] flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <aside class="w-full sm:w-28 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 text-center space-y-2">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Evolución</div>
+                            <div id="merge-evolution-left" class="flex sm:flex-col justify-center gap-1.5 text-xs"></div>
+                        </aside>
+
+                        <canvas id="merge-canvas" width="360" height="460" class="w-full max-w-[360px] rounded-2xl border-2 border-blue-500/40 bg-slate-950 shadow-2xl touch-none cursor-pointer"></canvas>
+
+                        <aside class="w-full sm:w-28 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 text-center space-y-2">
+                            <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">💣 Reloj</div>
+                            <div id="merge-bomb-hud" class="text-xs font-mono-digital text-slate-300 bg-slate-900 border border-slate-800 rounded-xl py-2 px-1.5">Sin bomba</div>
+                            <div class="text-[10px] text-slate-500 leading-tight">Fusiónala antes de que llegue a 0s.</div>
+                        </aside>
+                    </div>
                     <p id="merge-status" class="text-sm font-bold text-amber-300 hidden"></p>
 
                     <div class="w-full max-w-xl mt-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
@@ -1298,12 +1311,13 @@
             [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[1, 1, 1], [0, 1, 0]], [[1, 1, 1, 1]]
         ];
         const BLOCK_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#06b6d4"];
-        let blockBoard = [], blockTray = [], selectedBlockIdx = 0, blockScore = 0;
+        let blockBoard = [], blockTray = [], selectedBlockIdx = 0, blockScore = 0, blockHover = null;
 
         function initBlockGame() {
             blockBoard = Array.from({ length: 8 }, () => Array(8).fill(""));
             blockScore = 0;
             selectedBlockIdx = 0;
+            blockHover = null;
             document.getElementById("block-status")?.classList.add("hidden");
             refillBlockTray();
             renderBlockGame();
@@ -1328,6 +1342,16 @@
             return true;
         }
 
+        function setBlockPreview(r0, c0) {
+            blockHover = { r: r0, c: c0 };
+            renderBlockGame();
+        }
+
+        function clearBlockPreview() {
+            blockHover = null;
+            renderBlockGame();
+        }
+
         function placeBlockAt(r0, c0) {
             const piece = blockTray[selectedBlockIdx];
             if (!piece || !canPlaceBlock(piece.shape, r0, c0)) return;
@@ -1340,6 +1364,7 @@
                 }
             }
             blockTray[selectedBlockIdx] = null;
+            blockHover = null;
             const fullRows = [], fullCols = [];
             for (let r = 0; r < 8; r++) if (blockBoard[r].every(Boolean)) fullRows.push(r);
             for (let c = 0; c < 8; c++) if (blockBoard.every(row => row[c])) fullCols.push(c);
@@ -1372,13 +1397,40 @@
             if (scoreEl) scoreEl.textContent = String(blockScore);
             const boardEl = document.getElementById("block-board");
             if (boardEl) {
+                const piece = blockTray[selectedBlockIdx];
+                const previewCells = new Map();
+                if (piece && blockHover) {
+                    const valid = canPlaceBlock(piece.shape, blockHover.r, blockHover.c);
+                    for (let r = 0; r < piece.shape.length; r++) {
+                        for (let c = 0; c < piece.shape[0].length; c++) {
+                            if (!piece.shape[r][c]) continue;
+                            const nr = blockHover.r + r, nc = blockHover.c + c;
+                            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                                previewCells.set(`${nr},${nc}`, valid ? "valid" : "invalid");
+                            }
+                        }
+                    }
+                }
                 boardEl.innerHTML = "";
                 for (let r = 0; r < 8; r++) {
                     for (let c = 0; c < 8; c++) {
                         const cell = document.createElement("button");
                         cell.type = "button";
-                        cell.className = "aspect-square rounded-md border border-slate-800 transition cursor-pointer";
-                        cell.style.backgroundColor = blockBoard[r][c] || "#1e293b";
+                        const mode = previewCells.get(`${r},${c}`);
+                        let extraClass = "border-slate-800";
+                        if (mode === "valid") extraClass = "border-emerald-400 ring-2 ring-emerald-400/70";
+                        else if (mode === "invalid") extraClass = "border-red-400 ring-2 ring-red-400/70";
+                        cell.className = `aspect-square rounded-md border transition cursor-pointer ${extraClass}`;
+                        if (blockBoard[r][c]) {
+                            cell.style.backgroundColor = blockBoard[r][c];
+                        } else if (mode === "valid") {
+                            cell.style.backgroundColor = "rgba(16, 185, 129, 0.35)";
+                        } else if (mode === "invalid") {
+                            cell.style.backgroundColor = "rgba(239, 68, 68, 0.35)";
+                        } else {
+                            cell.style.backgroundColor = "#1e293b";
+                        }
+                        cell.onmouseenter = () => setBlockPreview(r, c);
                         cell.onclick = () => placeBlockAt(r, c);
                         boardEl.appendChild(cell);
                     }
@@ -1412,73 +1464,134 @@
 
         // ==================== HOCKEY MERGE (SUIKA) ====================
         const MERGE_LEVELS = [
-            { r: 16, icon: "⚫", color: "#334155", pts: 2 },
-            { r: 22, icon: "⚪", color: "#94a3b8", pts: 4 },
-            { r: 28, icon: "🔵", color: "#2563eb", pts: 8 },
-            { r: 34, icon: "🧤", color: "#0ea5e9", pts: 16 },
-            { r: 40, icon: "⛑️", color: "#10b981", pts: 32 },
-            { r: 46, icon: "🛼", color: "#f59e0b", pts: 64 },
-            { r: 54, icon: "🏒", color: "#ef4444", pts: 128 },
-            { r: 62, icon: "🥅", color: "#a855f7", pts: 256 },
-            { r: 70, icon: "🏆", color: "#eab308", pts: 512 }
+            { r: 19, icon: "⚫", color: "#334155", pts: 2 },
+            { r: 25, icon: "⚪", color: "#94a3b8", pts: 4 },
+            { r: 32, icon: "🔵", color: "#2563eb", pts: 8 },
+            { r: 39, icon: "🧤", color: "#0ea5e9", pts: 16 },
+            { r: 46, icon: "⛑️", color: "#10b981", pts: 32 },
+            { r: 53, icon: "🛼", color: "#f59e0b", pts: 64 },
+            { r: 61, icon: "🏒", color: "#ef4444", pts: 128 },
+            { r: 69, icon: "🥅", color: "#a855f7", pts: 256 },
+            { r: 78, icon: "🏆", color: "#eab308", pts: 512 }
         ];
-        let mergeReady = false, mergeBalls = [], mergeScore = 0, mergeNext = 0, mergeOver = false, mergeRaf = null;
+        const BOMB_FUSE_MS = 15000;
+        let mergeReady = false, mergeBalls = [], mergeScore = 0, mergeNext = 0, mergeOver = false, mergeRaf = null, mergeLastFrame = 0, mergeDropCount = 0;
+
+        function renderMergeEvolutionSidebar() {
+            const left = document.getElementById("merge-evolution-left");
+            if (!left) return;
+            left.innerHTML = MERGE_LEVELS.slice(0, -1).map((lvl, idx) => `
+                <div class="flex items-center justify-between gap-1 bg-slate-900/90 border border-slate-800 rounded-lg px-1.5 py-1">
+                    <span>${lvl.icon}</span>
+                    <span class="text-slate-500">→</span>
+                    <span>${MERGE_LEVELS[idx + 1].icon}</span>
+                </div>
+            `).join("");
+        }
+
+        function updateMergeBombHud() {
+            const hud = document.getElementById("merge-bomb-hud");
+            if (!hud) return;
+            const bombs = mergeBalls.filter(b => b.isBomb);
+            if (!bombs.length) {
+                hud.textContent = "Sin bomba";
+                hud.className = "text-xs font-mono-digital text-slate-300 bg-slate-900 border border-slate-800 rounded-xl py-2 px-1.5";
+                return;
+            }
+            const minSec = Math.max(0, Math.ceil(Math.min(...bombs.map(b => b.fuseMs)) / 1000));
+            hud.textContent = `💣 ${minSec}s`;
+            hud.className = "text-xs font-mono-digital font-bold text-red-300 bg-red-950/70 border border-red-500/50 rounded-xl py-2 px-1.5 animate-pulse";
+        }
 
         function initMergeGame() {
-            mergeReady = true; mergeBalls = []; mergeScore = 0; mergeOver = false;
+            mergeReady = true; mergeBalls = []; mergeScore = 0; mergeOver = false; mergeDropCount = 0;
+            mergeLastFrame = performance.now();
             mergeNext = Math.floor(Math.random() * 3);
             document.getElementById("merge-score").textContent = "0";
             document.getElementById("merge-next").textContent = MERGE_LEVELS[mergeNext].icon;
             document.getElementById("merge-status").classList.add("hidden");
+            renderMergeEvolutionSidebar();
+            updateMergeBombHud();
+
             const canvas = document.getElementById("merge-canvas");
             if (canvas && !canvas.dataset.bound) {
                 canvas.dataset.bound = "1";
                 canvas.addEventListener("pointerdown", e => {
                     if (mergeOver) return;
                     const rect = canvas.getBoundingClientRect();
-                    const x = Math.max(24, Math.min(canvas.width - 24, (e.clientX - rect.left) * (canvas.width / rect.width)));
+                    const x = Math.max(26, Math.min(canvas.width - 26, (e.clientX - rect.left) * (canvas.width / rect.width)));
                     const lvl = mergeNext;
-                    mergeBalls.push({ x, y: 36, vx: 0, vy: 1, lvl, r: MERGE_LEVELS[lvl].r });
+                    mergeDropCount += 1;
+                    const isBomb = (mergeDropCount % 6 === 0);
+                    mergeBalls.push({
+                        x, y: 38, vx: (Math.random() - 0.5) * 0.8, vy: 2.2,
+                        lvl, r: MERGE_LEVELS[lvl].r, isBomb, fuseMs: BOMB_FUSE_MS
+                    });
                     mergeNext = Math.floor(Math.random() * 3);
                     document.getElementById("merge-next").textContent = MERGE_LEVELS[mergeNext].icon;
                 });
             }
-            if (!mergeRaf) loopMerge();
+            if (!mergeRaf) mergeRaf = requestAnimationFrame(loopMerge);
         }
 
-        function loopMerge() {
+        function loopMerge(now = performance.now()) {
             mergeRaf = requestAnimationFrame(loopMerge);
+            const dt = Math.min(50, Math.max(0, now - (mergeLastFrame || now)));
+            mergeLastFrame = now;
+
             const canvas = document.getElementById("merge-canvas");
-            if (!canvas || document.getElementById("game-panel-merge").classList.contains("hidden")) return;
+            const panel = document.getElementById("game-panel-merge");
+            if (!canvas || !panel || panel.classList.contains("hidden")) return;
             const ctx = canvas.getContext("2d");
             const W = canvas.width, H = canvas.height;
+
             if (!mergeOver) {
                 for (let i = 0; i < mergeBalls.length; i++) {
                     const b = mergeBalls[i];
-                    b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.vx *= 0.99;
+                    if (b.isBomb) {
+                        b.fuseMs -= dt;
+                        if (b.fuseMs <= 0) {
+                            mergeOver = true;
+                            const st = document.getElementById("merge-status");
+                            st.textContent = `💥 ¡La bomba explotó! Puntuación final: ${mergeScore}`;
+                            st.classList.remove("hidden");
+                            updateMergeBombHud();
+                            saveScoreRecord("merge", mergeScore);
+                            break;
+                        }
+                    }
+                    b.vy += 0.42; b.x += b.vx; b.y += b.vy; b.vx *= 0.985;
                     if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.5; }
                     if (b.x + b.r > W) { b.x = W - b.r; b.vx *= -0.5; }
                     if (b.y + b.r > H) { b.y = H - b.r; b.vy *= -0.35; }
                 }
-                for (let i = 0; i < mergeBalls.length; i++) {
-                    for (let j = i + 1; j < mergeBalls.length; j++) {
-                        const a = mergeBalls[i], b = mergeBalls[j];
-                        const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
-                        if (dist > 0 && dist < minD) {
-                            if (a.lvl === b.lvl && a.lvl < MERGE_LEVELS.length - 1) {
-                                const nl = a.lvl + 1;
-                                mergeBalls.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: 0, vy: -2, lvl: nl, r: MERGE_LEVELS[nl].r });
-                                mergeScore += MERGE_LEVELS[nl].pts;
-                                document.getElementById("merge-score").textContent = String(mergeScore);
-                                mergeBalls.splice(j, 1); mergeBalls.splice(i, 1);
-                                i = Math.max(-1, i - 1); break;
+                if (!mergeOver) {
+                    for (let i = 0; i < mergeBalls.length; i++) {
+                        for (let j = i + 1; j < mergeBalls.length; j++) {
+                            const a = mergeBalls[i], b = mergeBalls[j];
+                            const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minD = a.r + b.r;
+                            if (dist > 0 && dist < minD) {
+                                if (a.lvl === b.lvl && a.lvl < MERGE_LEVELS.length - 1) {
+                                    const nl = a.lvl + 1;
+                                    const keepBomb = false;
+                                    mergeBalls.push({
+                                        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+                                        vx: 0, vy: -2.2, lvl: nl, r: MERGE_LEVELS[nl].r,
+                                        isBomb: keepBomb, fuseMs: BOMB_FUSE_MS
+                                    });
+                                    mergeScore += MERGE_LEVELS[nl].pts + ((a.isBomb || b.isBomb) ? 25 : 0);
+                                    document.getElementById("merge-score").textContent = String(mergeScore);
+                                    mergeBalls.splice(j, 1); mergeBalls.splice(i, 1);
+                                    i = Math.max(-1, i - 1); break;
+                                }
+                                const nx = dx / dist, ny = dy / dist, overlap = (minD - dist) * 0.5;
+                                a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
                             }
-                            const nx = dx / dist, ny = dy / dist, overlap = (minD - dist) * 0.5;
-                            a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
                         }
                     }
+                    updateMergeBombHud();
                 }
-                if (mergeBalls.some(b => b.vy > -1 && b.y - b.r < 92 && Math.abs(b.vy) < 1.8)) {
+                if (!mergeOver && mergeBalls.some(b => b.y - b.r < 76 && Math.abs(b.vy) < 1.2 && b.fuseMs < BOMB_FUSE_MS - 1200)) {
                     mergeOver = true;
                     const st = document.getElementById("merge-status");
                     st.textContent = `¡Pista llena! Puntuación final: ${mergeScore}`;
@@ -1486,16 +1599,29 @@
                     saveScoreRecord("merge", mergeScore);
                 }
             }
+
             ctx.clearRect(0, 0, W, H);
             ctx.strokeStyle = "rgba(248, 113, 113, 0.35)"; ctx.setLineDash([6, 6]);
-            ctx.beginPath(); ctx.moveTo(0, 88); ctx.lineTo(W, 88); ctx.stroke(); ctx.setLineDash([]);
+            ctx.beginPath(); ctx.moveTo(0, 82); ctx.lineTo(W, 82); ctx.stroke(); ctx.setLineDash([]);
+
             mergeBalls.forEach(b => {
                 const info = MERGE_LEVELS[b.lvl];
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-                ctx.fillStyle = info.color; ctx.fill();
-                ctx.font = `${Math.round(b.r * 1.1)}px sans-serif`;
+                ctx.fillStyle = b.isBomb ? "#7f1d1d" : info.color;
+                ctx.fill();
+                if (b.isBomb) {
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = "#f87171";
+                    ctx.stroke();
+                }
+                ctx.font = `${Math.round(b.r * 1.05)}px sans-serif`;
                 ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(info.icon, b.x, b.y + 1);
+                ctx.fillText(b.isBomb ? "💣" : info.icon, b.x, b.y + (b.isBomb ? -4 : 1));
+                if (b.isBomb) {
+                    ctx.font = "bold 11px 'JetBrains Mono', monospace";
+                    ctx.fillStyle = "#fef08a";
+                    ctx.fillText(`${Math.max(0, Math.ceil(b.fuseMs / 1000))}s`, b.x, b.y + b.r * 0.55);
+                }
             });
         }
 
