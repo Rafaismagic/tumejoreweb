@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>TuMejorWeb · v1.8.0</title>
+    <title>TuMejorWeb · v1.8.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link id="dynamic-favicon" rel="icon" type="image/png" href="assets/icono.png">
@@ -193,9 +193,9 @@
 
         /* Hockey Merge Canvas */
         #merge-canvas {
-            width: 360px;
+            width: 380px;
             max-width: 100%;
-            height: 520px;
+            height: 540px;
             border-radius: 16px;
             background: #060b16;
             border: 1px solid #334155;
@@ -242,7 +242,7 @@
 
                 <button onclick="openChangelogModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono-digital font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer shrink-0">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="nav-version-badge">v1.8.0</span>
+                    <span id="nav-version-badge">v1.8.1</span>
                 </button>
             </div>
 
@@ -288,7 +288,7 @@
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs sm:text-sm font-semibold">
                             <span>🚀</span>
                             <span>Última publicación:</span>
-                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.8.0 · 30 dic 2026</span>
+                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.8.1 · 30 dic 2026</span>
                         </div>
 
                         <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
@@ -304,7 +304,7 @@
                                 <span>🎮</span> Entrar a Juegos
                             </button>
                             <button onclick="openChangelogModal()" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-sm sm:text-base transition active:scale-95 cursor-pointer flex items-center gap-2">
-                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.8.0)</span>
+                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.8.1)</span>
                             </button>
                         </div>
                     </div>
@@ -450,12 +450,12 @@
                 <div id="merge-status" class="hidden px-4 py-2 rounded-xl text-sm font-bold bg-red-500/20 text-red-300 border border-red-500/40"></div>
 
                 <div class="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4">
-                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 w-full max-w-[220px]">
-                        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-2 text-center">Evolución</div>
-                        <div id="merge-evolution-legend" class="grid grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs"></div>
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 w-full max-w-[260px]">
+                        <div class="text-xs uppercase tracking-wider text-slate-300 font-extrabold mb-2.5 text-center">Evolución</div>
+                        <div id="merge-evolution-legend" class="grid grid-cols-2 lg:grid-cols-1 gap-2 text-sm sm:text-base font-semibold"></div>
                     </div>
 
-                    <canvas id="merge-canvas" width="360" height="520"></canvas>
+                    <canvas id="merge-canvas" width="380" height="540"></canvas>
 
                     <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 w-full max-w-[220px] text-center">
                         <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">💣 Reloj</div>
@@ -490,10 +490,35 @@
         <!-- 3. SOBRE MÍ -->
         <section id="section-sobre-mi" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12">
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4">👤 Sobre mí</h2>
-                <p id="about-me-display" class="text-slate-300 leading-relaxed whitespace-pre-line">
-                    ¡Hola! Soy el creador de TuMejorWeb (Rafaismagic/tumejoreweb). Este espacio reúne juegos clásicos, récords verificables y mejoras continuas en GitHub Pages.
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
+                        <span>👤</span> Sobre mí
+                    </h2>
+                    <button type="button" onclick="toggleAboutEditor()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-blue-300 cursor-pointer">
+                        ✏️ Editar Sobre mí
+                    </button>
+                </div>
+                <p id="about-me-display" class="text-slate-300 leading-relaxed mb-4 whitespace-pre-line">
+                    ¡Hola! Soy el creador de TuMejorWeb (Rafaismagic/tumejoreweb). Este espacio nació para compartir juegos clásicos, experimentar con desarrollo web moderno y seguir mejorando cada publicación desde GitHub Pages.
                 </p>
+                <div id="about-me-editor-box" class="hidden mb-6 bg-slate-950/80 border border-slate-700 rounded-xl p-4 space-y-3">
+                    <textarea id="about-me-inline-input" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"></textarea>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="saveAboutMeInline()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Guardar Sobre mí</button>
+                        <button type="button" onclick="toggleAboutEditor(false)" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer">Cerrar</button>
+                        <span id="about-me-inline-status" class="text-xs text-emerald-400 hidden">Guardado.</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <h3 class="font-bold text-emerald-400 text-sm mb-1">🎯 Objetivo del sitio</h3>
+                        <p class="text-sm text-slate-400">Ir añadiendo poco a poco nuevos minijuegos, herramientas útiles y secciones interactivas manteniendo el código limpio y rápido.</p>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <h3 class="font-bold text-blue-400 text-sm mb-1">🛠️ Tecnologías usadas</h3>
+                        <p class="text-sm text-slate-400">HTML5, CSS3, Tailwind CSS, JavaScript moderno, Web Crypto API (SHA-256) y despliegue automático en GitHub Pages.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -625,7 +650,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
             <div>© 2026 <strong class="text-slate-200">TuMejorWeb</strong> · <code class="text-slate-300">tumejoreweb</code></div>
             <button onclick="openChangelogModal()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 font-mono-digital cursor-pointer">
-                <span id="footer-version-text">v1.8.0 · 30 dic 2026</span>
+                <span id="footer-version-text">v1.8.1 · 30 dic 2026</span>
             </button>
         </div>
     </footer>
@@ -646,20 +671,32 @@
 
     <!-- ==================== MODAL CHANGELOG ==================== -->
     <div id="changelog-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeChangelogModal()">
-        <div class="w-full max-w-xl bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden">
+        <div class="w-full max-w-2xl max-h-[85vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-                <h3 class="font-bold text-white">Historial de versiones</h3>
-                <button onclick="closeChangelogModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+                <h3 class="font-bold text-white text-base">Historial de versiones</h3>
+                <button onclick="closeChangelogModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
             </div>
-            <div class="p-6 text-sm text-slate-300 space-y-3">
-                <p><strong class="text-emerald-400 font-mono-digital">v1.8.0</strong> · 30 dic 2026 — Auditoría 3×, límite de 3 fallos en Hockey Merge, vista previa verde/roja en Block Blast, fondo invertible, editor Sobre mí, log privado de mensajes y PIN dinámico (día + 9101).</p>
-                <p><strong class="text-slate-400 font-mono-digital">v1.7.1</strong> · 30 dic 2026 — PIN dinámico sin límite de longitud y Top 10 en todos los juegos.</p>
+            <div id="changelog-body" class="p-6 overflow-y-auto text-sm text-slate-300 space-y-3">
+                <p><strong class="text-emerald-400 font-mono-digital">v1.8.1</strong> · 30 dic 2026 — Cierre de modal, helpers de bloques y corrección de aviso de versión.</p>
+                <p><strong class="text-slate-300 font-mono-digital">v1.8.0</strong> · 30 dic 2026 — 3 juegos con Top 10, PIN dinámico (día + 9101), editor de Sobre mí y log privado.</p>
             </div>
         </div>
     </div>
 
+    <!-- ==================== MODAL: PEDIR NOMBRE PARA RÉCORD ==================== -->
+    <div id="record-name-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <form onsubmit="confirmRecordName(event)" class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
+            <h3 class="font-bold text-white text-lg">🏆 ¡Nuevo récord!</h3>
+            <p id="record-name-subtitle" class="text-xs text-slate-400">Introduce tu nombre para guardar en el Top 10.</p>
+            <input id="record-name-input" type="text" maxlength="20" required value="Jugador" placeholder="Tu nombre" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+            <div class="flex justify-end gap-2">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm cursor-pointer">Guardar récord</button>
+            </div>
+        </form>
+    </div>
+
     <script>
-        const APP_CONFIG = { version: "v1.8.0", releaseDate: "30 dic 2026", isLatest: true };
+        const APP_CONFIG = { version: "v1.8.1", releaseDate: "30 dic 2026", isLatest: true };
         const SYS_KEY = "tumejoreweb_sys_settings_v180";
         const RECORDS_KEY = "tumejoreweb_all_records_v180";
         const MESSAGES_KEY = "tumejoreweb_messages_log_v180";
@@ -735,7 +772,8 @@
 
             const aboutEl = document.getElementById("about-me-display");
             if (aboutEl) aboutEl.textContent = cfg.aboutMe || DEFAULT_SETTINGS.aboutMe;
-
+            const aboutInline = document.getElementById("about-me-inline-input");
+            if (aboutInline) aboutInline.value = cfg.aboutMe || DEFAULT_SETTINGS.aboutMe;
             const archiveNotice = document.getElementById("version-archive-notice");
             if (archiveNotice) archiveNotice.classList.toggle("hidden", cfg.isLatest !== false);
 
@@ -778,13 +816,26 @@
             applySystemSettings(DEFAULT_SETTINGS);
         }
 
-        function openAdminGate() {
-            if (adminUnlocked) return switchSection("ajustes");
-            const err = document.getElementById("admin-gate-error");
-            if (err) err.classList.add("hidden");
-            const input = document.getElementById("admin-pin-input");
-            if (input) { input.value = ""; input.focus(); }
-            document.getElementById("admin-gate-modal")?.classList.remove("hidden");
+        function toggleAboutEditor(forceState) {
+            const box = document.getElementById("about-me-editor-box");
+            if (!box) return;
+            const next = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
+            box.classList.toggle("hidden", !next);
+            if (next) {
+                const cfg = loadSystemSettings();
+                const input = document.getElementById("about-me-inline-input");
+                if (input) { input.value = cfg.aboutMe || DEFAULT_SETTINGS.aboutMe; input.focus(); }
+            }
+        }
+
+        function saveAboutMeInline() {
+            const cfg = loadSystemSettings();
+            const txt = (document.getElementById("about-me-inline-input")?.value || "").trim() || DEFAULT_SETTINGS.aboutMe;
+            cfg.aboutMe = txt;
+            try { localStorage.setItem(SYS_KEY, JSON.stringify(cfg)); } catch {}
+            applySystemSettings(cfg);
+            const st = document.getElementById("about-me-inline-status");
+            if (st) { st.classList.remove("hidden"); setTimeout(() => st.classList.add("hidden"), 2000); }
         }
 
         function closeAdminGate() {
@@ -929,6 +980,29 @@
         async function sha256Hex(text) {
             const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
             return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        let pendingRecordResolver = null;
+        function askPlayerNameForRecord(subtitle = "Introduce tu nombre para guardar en el Top 10.") {
+            return new Promise(resolve => {
+                pendingRecordResolver = resolve;
+                const modal = document.getElementById("record-name-modal");
+                const sub = document.getElementById("record-name-subtitle");
+                const input = document.getElementById("record-name-input");
+                if (sub) sub.textContent = subtitle;
+                if (input) { input.value = "Jugador"; }
+                if (!modal) return resolve("Jugador");
+                modal.classList.remove("hidden");
+                setTimeout(() => { input?.focus(); input?.select(); }, 20);
+            });
+        }
+        function confirmRecordName(e) {
+            e.preventDefault();
+            const val = (document.getElementById("record-name-input")?.value || "Jugador").trim().slice(0, 20) || "Jugador";
+            document.getElementById("record-name-modal")?.classList.add("hidden");
+            const resolve = pendingRecordResolver;
+            pendingRecordResolver = null;
+            if (resolve) resolve(val);
         }
 
         async function addRecord(game, entry, diff = "easy") {
@@ -1141,7 +1215,8 @@
                 document.getElementById("reset-btn").textContent = "😎";
                 const hex = await sha256Hex(`${RECORD_SALT}|${currentDiff}|${elapsedSec}|${movesCount}`);
                 const ref = `VER-${hex.slice(0,4).toUpperCase()}-${hex.slice(4,8).toUpperCase()}`;
-                await addRecord("mines", { player: "Jugador", time: elapsedSec, moves: movesCount, ref }, currentDiff);
+                const player = await askPlayerNameForRecord(`Victoria en Buscaminas (${elapsedSec}s, ${movesCount} movs).`);
+                await addRecord("mines", { player, time: elapsedSec, moves: movesCount, ref }, currentDiff);
                 const b = document.getElementById("status-banner");
                 if (b) { b.textContent = `¡Victoria! Ref: ${ref}`; b.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-500/20 text-emerald-300"; b.classList.remove("hidden"); }
             }
@@ -1165,49 +1240,77 @@
             [[1,1],[1,1]], [[1,1,1],[0,1,0]], [[1,0],[1,0],[1,1]], [[1,1,0],[0,1,1]]
         ];
         let bbBoard = [], bbPieces = [], bbSelected = 0, bbScore = 0, bbStreak = 0, bbHover = null;
-
+        function canPlaceBlock(shape, r0, c0) {
+            if (!Array.isArray(shape) || !bbBoard.length) return false;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (!shape[r][c]) continue;
+                    const nr = r0 + r, nc = c0 + c;
+                    if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) return false;
+                    if (bbBoard[nr][nc]) return false;
+                }
+            }
+            return true;
+        }
+        function refillBlockPieces() {
+            bbPieces = Array.from({ length: 3 }, () => {
+                const pick = BB_SHAPES[Math.floor(Math.random() * BB_SHAPES.length)];
+                return pick.map(row => row.slice());
+            });
+            bbSelected = 0;
+        }
         function initBlockBlast() {
             bbBoard = Array.from({ length: 8 }, () => Array(8).fill(0));
-            bbScore = 0; bbStreak = 0; bbHover = null;
-            document.getElementById("bb-status")?.classList.add("hidden");
+            bbScore = 0;
+            bbStreak = 0;
+            bbHover = null;
+            const st = document.getElementById("bb-status");
+            if (st) st.classList.add("hidden");
             refillBlockPieces();
             renderBlockBlast();
             renderAllRecords();
         }
-        function refillBlockPieces() {
-            bbPieces = [0,1,2].map(() => BB_SHAPES[Math.floor(Math.random() * BB_SHAPES.length)]);
-            bbSelected = 0;
+        function clearBlockPreview() {
+            bbHover = null;
+            paintBlockPreview();
         }
-        function canPlaceBlock(shape, r0, c0) {
-            for (let r = 0; r < shape.length; r++) for (let c = 0; c < shape[r].length; c++) {
-                if (!shape[r][c]) continue;
-                const nr = r0 + r, nc = c0 + c;
-                if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8 || bbBoard[nr][nc]) return false;
-            }
-            return true;
-        }
-        function clearBlockPreview() { bbHover = null; renderBlockBlast(); }
-        function renderBlockBlast() {
+        function paintBlockPreview() {
             const el = document.getElementById("bb-board");
             if (!el) return;
             const shape = bbPieces[bbSelected];
             const valid = shape && bbHover ? canPlaceBlock(shape, bbHover.r, bbHover.c) : false;
-            el.innerHTML = "";
-
-            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-                const cell = document.createElement("button");
-                cell.type = "button";
-                cell.className = "bb-cell" + (bbBoard[r][c] ? " filled" : "");
+            const cells = el.querySelectorAll(".bb-cell");
+            cells.forEach(cell => {
+                cell.classList.remove("preview-ok", "preview-bad");
+                const r = Number(cell.dataset.r);
+                const c = Number(cell.dataset.c);
                 if (shape && bbHover) {
                     const dr = r - bbHover.r, dc = c - bbHover.c;
                     if (dr >= 0 && dr < shape.length && dc >= 0 && dc < shape[dr].length && shape[dr][dc]) {
                         cell.classList.add(valid ? "preview-ok" : "preview-bad");
                     }
                 }
-                cell.addEventListener("mouseenter", () => { bbHover = { r, c }; renderBlockBlast(); });
-                cell.addEventListener("click", () => placeBlockAt(r, c));
+            });
+        }
+        function renderBlockBlast() {
+            const el = document.getElementById("bb-board");
+            if (!el) return;
+            el.innerHTML = "";
+
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                const cell = document.createElement("button");
+                cell.type = "button";
+                cell.dataset.r = String(r);
+                cell.dataset.c = String(c);
+                cell.className = "bb-cell" + (bbBoard[r][c] ? " filled" : "");
+                cell.addEventListener("mouseenter", () => { bbHover = { r, c }; paintBlockPreview(); });
+                cell.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    placeBlockAt(r, c);
+                });
                 el.appendChild(cell);
             }
+            paintBlockPreview();
 
             const piecesEl = document.getElementById("bb-pieces");
             if (piecesEl) {
@@ -1247,27 +1350,29 @@
             if (bbPieces.every(p => !p)) refillBlockPieces();
             const anyMove = bbPieces.some(p => p && Array.from({length:8}, (_,r)=>Array.from({length:8},(_,c)=>canPlaceBlock(p,r,c))).flat().some(Boolean));
             if (!anyMove) {
-                await addRecord("blockblast", { player: "Jugador", score: bbScore });
+                const player = await askPlayerNameForRecord(`Fin en Block Blast Hockey (${bbScore} pts).`);
+                await addRecord("blockblast", { player, score: bbScore });
                 const st = document.getElementById("bb-status");
                 if (st) { st.textContent = `Fin de partida · Puntos: ${bbScore}`; st.classList.remove("hidden"); }
             }
+            bbHover = { r: r0, c: c0 };
             renderBlockBlast();
         }
 
         // ==================== 3. HOCKEY MERGE (SUIKA) ====================
         const MERGE_LEVELS = [
-            { level: 0, name: "Disco",    radius: 18, color: "#1e293b", emoji: "⚫", points: 10 },
-            { level: 1, name: "Puck",     radius: 24, color: "#e2e8f0", emoji: "⚪", points: 25 },
-            { level: 2, name: "Bola",     radius: 30, color: "#3b82f6", emoji: "🔵", points: 50 },
-            { level: 3, name: "Guante",   radius: 36, color: "#a855f7", emoji: "🧤", points: 100 },
-            { level: 4, name: "Casco",    radius: 42, color: "#ef4444", emoji: "⛑️", points: 180 },
-            { level: 5, name: "Patín",    radius: 48, color: "#f59e0b", emoji: "🛼", points: 300 },
-            { level: 6, name: "Stick",    radius: 54, color: "#10b981", emoji: "🏒", points: 500 },
-            { level: 7, name: "Portería", radius: 60, color: "#06b6d4", emoji: "🥅", points: 800 },
-            { level: 8, name: "Copa",     radius: 68, color: "#eab308", emoji: "🏆", points: 1500 }
+            { level: 0, name: "Disco",    radius: 23, color: "#1e293b", emoji: "⚫", points: 10 },
+            { level: 1, name: "Puck",     radius: 30, color: "#e2e8f0", emoji: "⚪", points: 25 },
+            { level: 2, name: "Bola",     radius: 37, color: "#3b82f6", emoji: "🔵", points: 50 },
+            { level: 3, name: "Guante",   radius: 44, color: "#a855f7", emoji: "🧤", points: 100 },
+            { level: 4, name: "Casco",    radius: 51, color: "#ef4444", emoji: "⛑️", points: 180 },
+            { level: 5, name: "Patín",    radius: 58, color: "#f59e0b", emoji: "🛼", points: 300 },
+            { level: 6, name: "Stick",    radius: 65, color: "#10b981", emoji: "🏒", points: 500 },
+            { level: 7, name: "Portería", radius: 72, color: "#06b6d4", emoji: "🥅", points: 800 },
+            { level: 8, name: "Copa",     radius: 80, color: "#eab308", emoji: "🏆", points: 1500 }
         ];
         const MERGE_MAX_MISSES = 3;
-        let mergeBodies = [], mergeScore = 0, mergeNextLevel = 0, mergeDropX = 180, mergeGameOver = false;
+        let mergeBodies = [], mergeScore = 0, mergeNextLevel = 0, mergeDropX = 190, mergeGameOver = false;
         let mergeRafId = null, mergeLastTime = 0, mergeDropCount = 0, mergeCooldown = false;
         let mergeMisses = 0, mergeActiveDropId = null, mergeDropHadMatch = false, mergeRecorded = false;
 
@@ -1275,16 +1380,16 @@
             const el = document.getElementById("merge-evolution-legend");
             if (!el) return;
             el.innerHTML = MERGE_LEVELS.slice(0, -1).map((lvl, i) => `
-                <div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900 border border-slate-800">
-                    <span>${lvl.emoji} → ${MERGE_LEVELS[i+1].emoji}</span>
-                    <span class="text-[10px] text-slate-400">+${MERGE_LEVELS[i+1].points}</span>
+                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+                    <span class="text-base sm:text-lg">${lvl.emoji} → ${MERGE_LEVELS[i+1].emoji}</span>
+                    <span class="text-xs font-mono-digital text-emerald-400">+${MERGE_LEVELS[i+1].points}</span>
                 </div>
             `).join("");
         }
 
         function initHockeyMerge() {
             mergeBodies = []; mergeScore = 0; mergeNextLevel = Math.floor(Math.random() * 3);
-            mergeDropX = 180; mergeGameOver = false; mergeDropCount = 0; mergeCooldown = false;
+            mergeDropX = 190; mergeGameOver = false; mergeDropCount = 0; mergeCooldown = false;
             mergeMisses = 0; mergeActiveDropId = null; mergeDropHadMatch = false; mergeRecorded = false;
             mergeLastTime = performance.now();
             document.getElementById("merge-status")?.classList.add("hidden");
@@ -1306,12 +1411,12 @@
             mergeDropCount += 1;
             const isBomb = mergeDropCount % 6 === 0;
             const lvl = MERGE_LEVELS[mergeNextLevel] || MERGE_LEVELS[0];
-            const radius = isBomb ? 28 : lvl.radius;
-            const x = Math.max(radius + 8, Math.min(360 - radius - 8, mergeDropX));
+            const radius = isBomb ? 32 : lvl.radius;
+            const x = Math.max(radius + 8, Math.min(380 - radius - 8, mergeDropX));
             const id = Date.now() + Math.random();
 
             mergeBodies.push({
-                id, x, y: 48, vx: 0, vy: 140, radius,
+                id, x, y: 52, vx: 0, vy: 140, radius,
                 level: isBomb ? -1 : mergeNextLevel,
                 isBomb, bombTimer: isBomb ? 15 : 0, settled: false, settledTimer: 0
             });
@@ -1342,7 +1447,8 @@
             if (st) { st.textContent = `${reason} · Puntos: ${mergeScore}`; st.classList.remove("hidden"); }
             if (!mergeRecorded) {
                 mergeRecorded = true;
-                await addRecord("merge", { player: "Jugador", score: mergeScore });
+                const player = await askPlayerNameForRecord(`Fin en Hockey Merge (${mergeScore} pts).`);
+                await addRecord("merge", { player, score: mergeScore });
             }
         }
 
@@ -1364,8 +1470,8 @@
                     b.vx *= 0.985;
 
                     if (b.x - b.radius < 0) { b.x = b.radius; b.vx *= -0.4; }
-                    if (b.x + b.radius > 360) { b.x = 360 - b.radius; b.vx *= -0.4; }
-                    if (b.y + b.radius > 520) { b.y = 520 - b.radius; b.vy = 0; b.settled = true; }
+                    if (b.x + b.radius > 380) { b.x = 380 - b.radius; b.vx *= -0.4; }
+                    if (b.y + b.radius > 540) { b.y = 540 - b.radius; b.vy = 0; b.settled = true; }
                 }
 
                 for (let i = 0; i < mergeBodies.length; i++) {
@@ -1415,15 +1521,15 @@
             }
 
             if (ctx) {
-                ctx.clearRect(0, 0, 360, 520);
+                ctx.clearRect(0, 0, 380, 540);
                 ctx.strokeStyle = "rgba(248,113,113,0.45)";
                 ctx.setLineDash([6, 6]);
-                ctx.beginPath(); ctx.moveTo(0, 82); ctx.lineTo(360, 82); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 86); ctx.lineTo(380, 86); ctx.stroke();
                 ctx.setLineDash([]);
 
                 if (!mergeGameOver) {
                     ctx.fillStyle = "rgba(148,163,184,0.25)";
-                    ctx.fillRect(mergeDropX - 1, 0, 2, 520);
+                    ctx.fillRect(mergeDropX - 1, 0, 2, 540);
                 }
 
                 let activeBomb = null;
@@ -1483,7 +1589,7 @@
                 const updateX = e => {
                     const rect = canvas.getBoundingClientRect();
                     const clientX = e.touches?.[0]?.clientX ?? e.clientX;
-                    if (typeof clientX === "number") mergeDropX = ((clientX - rect.left) / rect.width) * 360;
+                    if (typeof clientX === "number") mergeDropX = ((clientX - rect.left) / rect.width) * 380;
                 };
                 canvas.addEventListener("mousemove", updateX);
                 canvas.addEventListener("touchmove", e => { updateX(e); }, { passive: true });
@@ -1492,6 +1598,7 @@
 
             initGame();
             initBlockBlast();
+            renderAllRecords();
             renderMessagesLog();
         });
     </script>
