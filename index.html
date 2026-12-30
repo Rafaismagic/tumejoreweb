@@ -1,54 +1,1146 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TuMejorWeb · v1.6.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link id="dynamic-favicon" rel="icon" type="image/png" href="assets/icono.png">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #0b1120;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .font-mono-digital {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .hero-bg {
+            position: relative;
+            background-color: #0b1120;
+            background-image: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.25), transparent 45%),
+                              radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.20), transparent 45%),
+                              linear-gradient(135deg, #0b1120 0%, #111827 50%, #0f172a 100%);
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .hero-overlay {
+            background: linear-gradient(180deg, rgba(11, 17, 32, 0.72) 0%, rgba(11, 17, 32, 0.88) 100%);
+            backdrop-filter: blur(2px);
+        }
+
+        .board-wrapper {
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px;
+            border-radius: 14px;
+            background: #1e293b;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+
+        .board-grid {
+            display: grid;
+            gap: 2px;
+            margin: 0 auto;
+            width: fit-content;
+            background-color: #334155;
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .cell {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.08s ease, transform 0.06s ease;
+            user-select: none;
+        }
+
+        @media (max-width: 640px) {
+            .cell {
+                width: 31px;
+                height: 31px;
+                font-size: 14px;
+            }
+        }
+
+        .cell-hidden {
+            background: linear-gradient(145deg, #64748b, #475569);
+            border: 1px solid #94a3b8;
+            box-shadow: 0 2px 0 #0f172a;
+        }
+
+        .cell-hidden:hover {
+            background: linear-gradient(145deg, #74849a, #55657d);
+        }
+
+        .cell-hidden:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #0f172a;
+        }
+
+        .cell-revealed {
+            background-color: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            cursor: default;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+        }
+
+        .cell-mine-hit {
+            background-color: #ef4444 !important;
+            border-color: #b91c1c !important;
+            animation: pulse-hit 0.35s ease;
+        }
+
+        @keyframes pulse-hit {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        .num-1 { color: #2563eb; }
+        .num-2 { color: #16a34a; }
+        .num-3 { color: #dc2626; }
+        .num-4 { color: #1e3a8a; }
+        .num-5 { color: #991b1b; }
+        .num-6 { color: #0d9488; }
+        .num-7 { color: #0f172a; }
+        .num-8 { color: #475569; }
+
+        .nav-link.active {
+            background-color: rgba(59, 130, 246, 0.18);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.35);
+        }
+
+        .diff-btn.active, .game-tab.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+        }
+
+        .flag-toggle.active {
+            background-color: #f59e0b;
+            color: #0f172a;
+            border-color: #fbbf24;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+        }
+
+        .modal-backdrop {
+            background-color: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Block Blast Hockey */
+        .rink-grid {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+            gap: 4px;
+            background: #0f172a;
+            padding: 8px;
+            border-radius: 14px;
+            border: 2px solid #1d4ed8;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1 / 1;
+            touch-action: manipulation;
+        }
+        .rink-cell {
+            border-radius: 6px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            transition: transform 0.08s ease, background-color 0.1s ease;
+        }
+        .rink-cell.preview-ok {
+            background: rgba(16, 185, 129, 0.35);
+            border-color: #34d399;
+        }
+        .rink-cell.preview-no {
+            background: rgba(239, 68, 68, 0.35);
+            border-color: #f87171;
+        }
+        .piece-card {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            padding: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.1s ease;
+        }
+        .piece-card.selected {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- ==================== BARRA DE NAVEGACIÓN ==================== -->
+    <header class="sticky top-0 z-40 w-full bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="switchSection('inicio')" class="flex items-center gap-2.5 group focus:outline-none cursor-pointer">
+                    <div id="nav-logo-container" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0 group-hover:border-blue-500/60 transition">
+                        <img id="nav-logo-img" src="assets/icono.png" alt="Logo" class="w-full h-full object-cover" onerror="handleLogoError()">
+                    </div>
+                    <span id="site-brand-name" class="font-extrabold text-lg tracking-tight text-white truncate">TuMejorWeb</span>
+                </button>
+
+                <button onclick="openChangelogModal()" title="Ver historial de versiones" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono-digital font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:border-emerald-400/60 transition cursor-pointer shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="nav-version-badge">v1.6.0</span>
+                </button>
+            </div>
+
+            <nav class="hidden md:flex items-center gap-1.5">
+                <button onclick="switchSection('inicio')" data-section="inicio" class="nav-link active px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 border border-transparent hover:text-white hover:bg-slate-800/70 transition cursor-pointer">Inicio</button>
+                <button onclick="switchSection('juegos')" data-section="juegos" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 border border-transparent hover:text-white hover:bg-slate-800/70 transition cursor-pointer">Juegos</button>
+                <button onclick="switchSection('sobre-mi')" data-section="sobre-mi" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 border border-transparent hover:text-white hover:bg-slate-800/70 transition cursor-pointer">Sobre mí</button>
+                <button onclick="switchSection('proyectos')" data-section="proyectos" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 border border-transparent hover:text-white hover:bg-slate-800/70 transition cursor-pointer">Proyectos</button>
+                <button onclick="switchSection('contacto')" data-section="contacto" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 border border-transparent hover:text-white hover:bg-slate-800/70 transition cursor-pointer">Contacto</button>
+                <button onclick="openAdminGate()" data-section="ajustes" class="nav-link px-3.5 py-2 rounded-xl text-sm font-medium text-amber-300/90 border border-amber-500/20 hover:text-amber-200 hover:bg-amber-500/10 transition cursor-pointer">🔒 Ajustes</button>
+            </nav>
+
+            <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer" aria-label="Abrir menú">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 bg-slate-950/95 px-4 py-3 flex flex-col gap-1.5">
+            <button onclick="switchSection('inicio'); toggleMobileMenu();" data-section="inicio" class="nav-link active w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 border border-transparent">Inicio</button>
+            <button onclick="switchSection('juegos'); toggleMobileMenu();" data-section="juegos" class="nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 border border-transparent">Juegos</button>
+            <button onclick="switchSection('sobre-mi'); toggleMobileMenu();" data-section="sobre-mi" class="nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 border border-transparent">Sobre mí</button>
+            <button onclick="switchSection('proyectos'); toggleMobileMenu();" data-section="proyectos" class="nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 border border-transparent">Proyectos</button>
+            <button onclick="switchSection('contacto'); toggleMobileMenu();" data-section="contacto" class="nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 border border-transparent">Contacto</button>
+            <button onclick="toggleMobileMenu(); openAdminGate();" data-section="ajustes" class="nav-link w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-amber-300 border border-amber-500/20">🔒 Ajustes</button>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 w-full">
+
+        <!-- 1. SECCIÓN INICIO (HERO) -->
+        <section id="section-inicio" class="page-section w-full">
+            <div id="hero-banner" class="hero-bg w-full min-h-[76vh] flex items-center">
+                <div class="hero-overlay w-full min-h-[76vh] flex items-center">
+                    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16 w-full text-center flex flex-col items-center gap-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs sm:text-sm font-semibold">
+                            <span>🚀</span>
+                            <span>Última publicación:</span>
+                            <span id="hero-version-text" class="font-mono-digital text-emerald-400">v1.6.0 · 30 dic 2026</span>
+                        </div>
+
+                        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white max-w-3xl leading-tight">
+                            Bienvenido a <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">TuMejorWeb</span>
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
+                            Un espacio web personal en evolución con juegos clásicos, minijuegos de hockey patines, proyectos y registros verificados.
+                        </p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+                            <button onclick="switchSection('juegos')" class="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/30 transition transform active:scale-95 cursor-pointer flex items-center gap-2">
+                                <span>🏒</span> Ir a Juegos
+                            </button>
+                            <button onclick="openChangelogModal()" class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-600 font-semibold text-sm sm:text-base transition transform active:scale-95 cursor-pointer flex items-center gap-2">
+                                <span>📋</span> <span id="hero-changelog-btn-text">Ver novedades (v1.6.0)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 hover:border-blue-500/40 transition">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center text-xl mb-3">🏒</div>
+                    <h3 class="font-bold text-white text-base">3 Minijuegos</h3>
+                    <p class="text-sm text-slate-400 mt-1">Buscaminas con récords SHA-256, Block Blast Hockey (8×8) y Hockey Merge estilo Suika Game.</p>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 hover:border-emerald-500/40 transition">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl mb-3">🔐</div>
+                    <h3 class="font-bold text-white text-base">Récords Verificables</h3>
+                    <p class="text-sm text-slate-400 mt-1">Cada victoria en Buscaminas genera una referencia <code class="text-emerald-400 text-xs">VER-XXXX-XXXX</code>.</p>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 hover:border-purple-500/40 transition">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-xl mb-3">⚙️</div>
+                    <h3 class="font-bold text-white text-base">Ajustes Protegidos</h3>
+                    <p class="text-sm text-slate-400 mt-1">Panel de administración con PIN y respaldo global desde <code class="text-slate-300 text-xs">assets/config.json</code>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SECCIÓN JUEGOS -->
+        <section id="section-juegos" class="page-section hidden max-w-6xl mx-auto px-3 sm:px-6 py-8">
+            <div class="w-full bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl p-4 sm:p-6 flex flex-col items-center gap-5">
+                
+                <!-- Selector de minijuegos -->
+                <div class="flex flex-wrap items-center justify-center gap-2 w-full border-b border-slate-800 pb-4">
+                    <button id="tab-mines" onclick="switchGameTab('mines')" class="game-tab active px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">💣 Buscaminas</button>
+                    <button id="tab-block" onclick="switchGameTab('block')" class="game-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">🏒 Block Blast Hockey</button>
+                    <button id="tab-merge" onclick="switchGameTab('merge')" class="game-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">🏆 Hockey Merge (Suika)</button>
+                </div>
+
+                <!-- 2A. BUSCAMINAS -->
+                <div id="game-mines" class="w-full flex flex-col items-center gap-4">
+                    <header class="w-full text-center">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center justify-center gap-2">
+                            <span id="mine-badge" oncontextmenu="event.preventDefault(); onMineClick(true, 2);" onclick="onMineClick(true, 0)" class="cursor-pointer select-none">💣</span> Buscaminas
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Clic izquierdo para descubrir · Clic derecho o modo bandera para marcar</p>
+                    </header>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+                        <button onclick="setDifficulty('easy')" id="btn-easy" class="diff-btn active px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">Fácil (9×9)</button>
+                        <button onclick="setDifficulty('medium')" id="btn-medium" class="diff-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">Medio (16×16)</button>
+                        <button onclick="setDifficulty('hard')" id="btn-hard" class="diff-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer">Difícil (16×30)</button>
+                    </div>
+
+                    <div class="w-full max-w-md bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-inner">
+                        <div class="flex flex-col items-center bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 min-w-[82px]">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Minas</span>
+                            <span id="mine-counter" class="font-mono-digital text-xl sm:text-2xl text-red-500 leading-none mt-0.5">010</span>
+                        </div>
+                        <button id="reset-btn" onclick="initGame()" title="Reiniciar partida" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-600 flex items-center justify-center text-2xl sm:text-3xl shadow-md transition cursor-pointer">🙂</button>
+                        <div id="timer-box" class="flex flex-col items-center bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-800 min-w-[82px] select-none">
+                            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tiempo</span>
+                            <span id="timer" class="font-mono-digital text-xl sm:text-2xl text-emerald-400 leading-none mt-0.5">000</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+                        <button id="flag-mode-btn" onclick="toggleFlagMode()" class="flag-toggle px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 flex items-center gap-2 transition cursor-pointer">
+                            <span id="flag-mode-icon">⛏️</span>
+                            <span id="flag-mode-text">Modo: Descubrir</span>
+                        </button>
+                        <button onclick="openVerifyModal()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 border border-slate-700 text-emerald-400 hover:bg-slate-700 flex items-center gap-2 transition cursor-pointer">
+                            <span>🔍</span> Verificar Ref.
+                        </button>
+                    </div>
+
+                    <div id="status-banner" class="hidden w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base transition-all"></div>
+
+                    <div class="board-wrapper w-full flex justify-start md:justify-center">
+                        <div id="board" class="board-grid" oncontextmenu="return false;"></div>
+                    </div>
+
+                    <div class="w-full max-w-3xl mt-2 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                                <span>🏆</span> Récords Top 10 — <span id="records-diff-label" class="text-blue-400">Fácil</span>
+                            </h3>
+                            <button onclick="clearCurrentDifficultyRecords()" class="text-xs text-slate-400 hover:text-red-400 transition cursor-pointer">Borrar tabla actual</button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mb-3">Guardado local en este navegador (no compartido entre usuarios). Haz clic en una referencia para copiarla.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-800">
+                                        <th class="py-2 pr-2">#</th>
+                                        <th class="py-2 px-2">Jugador</th>
+                                        <th class="py-2 px-2">Tiempo</th>
+                                        <th class="py-2 px-2">Movs.</th>
+                                        <th class="py-2 px-2">Ref. Segura</th>
+                                        <th class="py-2 pl-2 text-right">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="records-tbody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2B. BLOCK BLAST HOCKEY -->
+                <div id="game-block" class="hidden w-full flex flex-col items-center gap-4">
+                    <header class="w-full text-center">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🏒 Block Blast Hockey</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Selecciona una pieza y toca la pista 8×8 para limpiar filas o columnas</p>
+                    </header>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
+                            <span class="text-[10px] uppercase text-slate-400 block">Puntos</span>
+                            <span id="block-score" class="font-mono-digital text-xl text-blue-400 font-bold">0</span>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
+                            <span class="text-[10px] uppercase text-slate-400 block">Récord</span>
+                            <span id="block-best" class="font-mono-digital text-xl text-emerald-400 font-bold">0</span>
+                        </div>
+                        <button onclick="initBlockGame()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700 cursor-pointer">Reiniciar</button>
+                    </div>
+
+                    <div id="block-status" class="hidden px-4 py-2 rounded-xl text-sm font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40"></div>
+                    <div id="block-grid" class="rink-grid"></div>
+
+                    <div class="w-full max-w-md">
+                        <p class="text-xs text-slate-400 text-center mb-2">Piezas disponibles</p>
+                        <div id="block-tray" class="grid grid-cols-3 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- 2C. HOCKEY MERGE (SUIKA) -->
+                <div id="game-merge" class="hidden w-full flex flex-col items-center gap-4">
+                    <header class="w-full text-center">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🏆 Hockey Merge (Suika)</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Mueve con ratón o dedo y suelta para fusionar equipación de hockey patines</p>
+                    </header>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
+                            <span class="text-[10px] uppercase text-slate-400 block">Puntos</span>
+                            <span id="merge-score" class="font-mono-digital text-xl text-emerald-400 font-bold">0</span>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-center">
+                            <span class="text-[10px] uppercase text-slate-400 block">Récord</span>
+                            <span id="merge-best" class="font-mono-digital text-xl text-amber-400 font-bold">0</span>
+                        </div>
+                        <button onclick="initMergeGame()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold border border-slate-700 cursor-pointer">Reiniciar</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
+                        <span>⚫</span><span>→</span><span>⚪</span><span>→</span><span>🔵</span><span>→</span><span>🧤</span><span>→</span><span>⛑️</span><span>→</span><span>🛼</span><span>→</span><span>🏒</span><span>→</span><span>🥅</span><span>→</span><span>🏆</span>
+                    </div>
+
+                    <canvas id="merge-canvas" width="360" height="460" class="w-full max-w-[360px] rounded-2xl border-2 border-blue-500/40 bg-slate-950 shadow-2xl touch-none cursor-pointer"></canvas>
+                    <p id="merge-status" class="text-sm font-bold text-amber-300 hidden"></p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 3. SECCIÓN SOBRE MÍ -->
+        <section id="section-sobre-mi" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 flex items-center gap-2.5"><span>👤</span> Sobre mí</h2>
+                <p class="text-slate-300 leading-relaxed mb-4">
+                    ¡Hola! Soy el creador de <strong class="text-white">TuMejorWeb</strong> (<code class="text-blue-400">Rafaismagic/tumejoreweb</code>). Este espacio nació para compartir juegos clásicos, minijuegos de hockey patines, utilidades y registros verificados.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <h3 class="font-bold text-emerald-400 text-sm mb-1">🎯 Objetivo del sitio</h3>
+                        <p class="text-sm text-slate-400">Añadir minijuegos rápidos y adictivos manteniendo el código limpio en GitHub Pages.</p>
+                    </div>
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                        <h3 class="font-bold text-blue-400 text-sm mb-1">🛠️ Tecnologías usadas</h3>
+                        <p class="text-sm text-slate-400">HTML5, CSS3, Tailwind CSS, JavaScript moderno, Canvas 2D, Web Crypto API (SHA-256).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SECCIÓN PROYECTOS -->
+        <section id="section-proyectos" class="page-section hidden max-w-5xl mx-auto px-4 sm:px-6 py-12">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-6 flex items-center gap-2.5"><span>📂</span> Proyectos</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-blue-500/40 transition">
+                    <div>
+                        <span class="text-xs font-mono-digital text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">Activo</span>
+                        <h3 class="text-lg font-bold text-white mt-3">Buscaminas Pro</h3>
+                        <p class="text-sm text-slate-400 mt-1">3 dificultades, pausa acumulable y Top 10 con firma SHA-256.</p>
+                    </div>
+                    <button onclick="switchSection('juegos'); switchGameTab('mines');" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Jugar →</button>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-blue-500/40 transition">
+                    <div>
+                        <span class="text-xs font-mono-digital text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">Nuevo · v1.6.0</span>
+                        <h3 class="text-lg font-bold text-white mt-3">Block Blast Hockey</h3>
+                        <p class="text-sm text-slate-400 mt-1">Pista 8×8 para encajar piezas y limpiar filas o columnas con combos.</p>
+                    </div>
+                    <button onclick="switchSection('juegos'); switchGameTab('block');" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Jugar →</button>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-blue-500/40 transition">
+                    <div>
+                        <span class="text-xs font-mono-digital text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">Nuevo · v1.6.0</span>
+                        <h3 class="text-lg font-bold text-white mt-3">Hockey Merge (Suika)</h3>
+                        <p class="text-sm text-slate-400 mt-1">Física 2D para fusionar equipación de hockey patines hasta la Copa.</p>
+                    </div>
+                    <button onclick="switchSection('juegos'); switchGameTab('merge');" class="w-fit text-sm font-semibold text-blue-400 hover:text-blue-300 cursor-pointer">Jugar →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SECCIÓN CONTACTO -->
         <section id="section-contacto" class="page-section hidden max-w-3xl mx-auto px-4 sm:px-6 py-12">
             <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2 flex items-center gap-2.5">
-                    <span>✉️</span> Contacto
-                </h2>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2 flex items-center gap-2.5"><span>✉️</span> Contacto</h2>
                 <p class="text-sm text-slate-400 mb-6">¿Tienes alguna sugerencia, has encontrado un fallo o quieres compartir un récord?</p>
-                <form onsubmit="handleContactSubmit(event)" class="flex flex-col gap-4">
-                    <div>
-                        <label class="text-xs font-semibold text-slate-300 block mb-1.5">Nombre</label>
-                        <input id="contact-name" type="text" required placeholder="Tu nombre" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
+                <form id="contact-form" onsubmit="handleContactSubmit(event)" novalidate class="flex flex-col gap-4">
+                    <div style="position:absolute;left:-9999px;" aria-hidden="true">
+                        <label for="contact-website">No rellenar</label>
+                        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
                     </div>
                     <div>
-                        <label class="text-xs font-semibold text-slate-300 block mb-1.5">Mensaje</label>
-                        <textarea id="contact-message" rows="4" required placeholder="Escribe tu mensaje aquí..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500"></textarea>
+                        <label for="contact-alias" class="text-xs font-semibold text-slate-300 block mb-1.5">Apodo o nombre (opcional)</label>
+                        <input id="contact-alias" name="alias" type="text" maxlength="40" placeholder="Opcional, no pongas datos reales" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500">
                     </div>
-                    <button type="submit" class="w-full sm:w-fit px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition cursor-pointer">
-                        Enviar mensaje
-                    </button>
-                    <p id="contact-feedback" class="hidden text-sm text-emerald-400 font-medium"></p>
+                    <div>
+                        <label for="contact-message" class="text-xs font-semibold text-slate-300 block mb-1.5">Mensaje</label>
+                        <textarea id="contact-message" name="message" rows="4" required maxlength="1500" placeholder="Escribe tu mensaje aquí..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-blue-500"></textarea>
+                    </div>
+                    <button id="contact-submit" type="submit" class="w-full sm:w-fit px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition cursor-pointer disabled:opacity-60">Enviar mensaje</button>
+                    <p id="contact-feedback" role="status" aria-live="polite" class="hidden text-sm text-emerald-400 font-medium"></p>
                 </form>
+                <p class="mt-5 pt-4 border-t border-slate-800 text-xs text-slate-400 leading-relaxed">
+                    <strong class="text-slate-200">Aviso de privacidad:</strong> este sitio en GitHub Pages no guarda mensajes ni registros de IP. No escribas datos sensibles (correo personal, teléfono, DNI, contraseñas ni dirección).
+                </p>
+            </div>
+        </section>
+
+        <!-- 6. SECCIÓN AJUSTES DEL SISTEMA (SOLO ADMINISTRADOR) -->
+        <section id="section-ajustes" class="page-section hidden max-w-4xl mx-auto px-4 sm:px-6 py-12">
+            <div class="bg-slate-900/95 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white flex items-center gap-2"><span>🔒</span> Ajustes del sistema</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-1">Se guardan en este navegador (<code class="text-amber-300">localStorage</code>). Opcionalmente lee <code class="text-slate-300">assets/config.json</code> como respaldo global.</p>
+                    </div>
+                    <button onclick="lockAdminSession()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-bold cursor-pointer">Bloquear ahora</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="cfg-brand" class="text-xs font-semibold text-slate-300 block mb-1.5">Nombre del sitio</label>
+                        <input id="cfg-brand" type="text" maxlength="40" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+                    </div>
+                    <div>
+                        <label for="cfg-icon-url" class="text-xs font-semibold text-slate-300 block mb-1.5">Ruta o URL del icono / favicon</label>
+                        <input id="cfg-icon-url" type="text" placeholder="assets/icono.png" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+                    </div>
+                    <div>
+                        <label for="cfg-bg-url" class="text-xs font-semibold text-slate-300 block mb-1.5">Ruta o URL del fondo Hero (vacío = degradado)</label>
+                        <input id="cfg-bg-url" type="text" placeholder="assets/fondo.png" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="cfg-bg-pos" class="text-xs font-semibold text-slate-300 block mb-1.5">Posición fondo</label>
+                            <select id="cfg-bg-pos" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+                                <option value="center">Centro</option>
+                                <option value="top">Arriba</option>
+                                <option value="bottom">Abajo</option>
+                                <option value="left">Izquierda</option>
+                                <option value="right">Derecha</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="cfg-bg-size" class="text-xs font-semibold text-slate-300 block mb-1.5">Ajuste fondo</label>
+                            <select id="cfg-bg-size" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+                                <option value="cover">Cubrir (cover)</option>
+                                <option value="contain">Contener (contain)</option>
+                                <option value="auto">Original (auto)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-800 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                    <div>
+                        <label for="cfg-new-pin" class="text-xs font-semibold text-slate-300 block mb-1.5">Cambiar PIN de acceso (opcional, mín. 4 caracteres)</label>
+                        <input id="cfg-new-pin" type="password" autocomplete="new-password" placeholder="Deja vacío para mantener el actual" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="saveSystemSettings()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">Guardar ajustes</button>
+                        <button onclick="exportSettingsJson()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold cursor-pointer">Exportar JSON</button>
+                        <label class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold cursor-pointer">
+                            Importar JSON
+                            <input type="file" accept="application/json" onchange="importSettingsJson(event)" class="hidden">
+                        </label>
+                        <button onclick="resetSystemSettings()" class="px-4 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/30 text-sm font-semibold cursor-pointer">Restablecer</button>
+                    </div>
+                </div>
+                <p id="settings-status" role="status" class="text-sm text-emerald-400 font-medium hidden"></p>
             </div>
         </section>
     </main>
-<!-- ... existing code ... -->
-        function handleContactSubmit(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('contact-name');
-            const messageInput = document.getElementById('contact-message');
-            const alias = (nameInput?.value || '').trim() || 'Anónimo';
-            const message = (messageInput?.value || '').trim();
-            if (!message) return;
 
-            const payload = {
-                version: APP_CONFIG.version,
-                releaseDate: APP_CONFIG.lastUpdated,
-                alias,
-                message
-            };
+    <!-- ==================== PIE DE PÁGINA ==================== -->
+    <footer class="w-full bg-slate-950 border-t border-slate-800/80 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <div>© 2026 <strong class="text-slate-200">TuMejorWeb</strong> · Repositorio <code class="text-slate-300">tumejoreweb</code></div>
+            <button onclick="openChangelogModal()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-400 hover:border-emerald-500/60 hover:bg-slate-800 transition font-mono-digital cursor-pointer">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="footer-version-text">v1.6.0 · 30 dic 2026</span>
+                <span class="text-slate-400 font-sans">· Historial</span>
+            </button>
+        </div>
+    </footer>
 
-            const plainText = [
-                `${APP_CONFIG.name} (${APP_CONFIG.version} · ${APP_CONFIG.lastUpdated})`,
-                `Apodo: ${payload.alias}`,
-                `Mensaje: ${payload.message}`
-            ].join('\n');
+    <!-- ==================== MODAL: ACCESO ADMIN ==================== -->
+    <div id="admin-gate-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeAdminGate()">
+        <form onsubmit="verifyAdminPin(event)" class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-4">
+            <h3 class="font-bold text-white text-lg">🔒 Acceso a Ajustes</h3>
+            <p class="text-xs text-slate-400">Introduce tu PIN de administrador (por defecto: <code class="text-amber-300">1234</code>).</p>
+            <input id="admin-pin-input" type="password" required autocomplete="current-password" placeholder="PIN" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm">
+            <p id="admin-gate-error" class="text-xs text-red-400 hidden"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeAdminGate()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm cursor-pointer">Cancelar</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer">Entrar</button>
+            </div>
+        </form>
+    </div>
 
-            const feedback = document.getElementById('contact-feedback');
-            feedback.textContent = '¡Gracias por tu mensaje! Este formulario es una vista previa local en GitHub Pages.';
-            feedback.dataset.plainText = plainText;
-            feedback.dataset.payload = JSON.stringify(payload);
-            feedback.classList.remove('hidden');
-            e.target.reset();
+    <!-- ==================== MODAL: CHANGELOG ==================== -->
+    <div id="changelog-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target === this) closeChangelogModal()">
+        <div class="w-full max-w-2xl max-h-[85vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-white text-base">Historial de versiones</h3>
+                <button onclick="closeChangelogModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">✕</button>
+            </div>
+            <div id="changelog-body" class="p-6 overflow-y-auto text-sm text-slate-300 space-y-4">
+                <p><strong class="text-emerald-400 font-mono-digital">v1.6.0</strong> · 30 dic 2026 — Añadidos Block Blast Hockey (8×8) y Hockey Merge (Suika) con selector de juegos.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.5.1</strong> · 29 dic 2026 — Versión y fecha incluidas en el payload y plainText de Contacto + respaldo <code class="text-slate-200">assets/config.json</code>.</p>
+                <p><strong class="text-slate-400 font-mono-digital">v1.4.0</strong> · 29 dic 2026 — Pestaña de Ajustes protegida por PIN con persistencia local.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const APP_CONFIG = { name: "TuMejorWeb", version: "v1.6.0", releaseDate: "30 dic 2026" };
+
+        // ==================== AJUSTES DEL SISTEMA ====================
+        const SYS_KEY = "tumejoreweb_sys_settings_v1";
+        const PIN_HASH_KEY = "tumejoreweb_admin_pin_hash_v1";
+        const DEFAULT_PIN = "1234";
+        const DEFAULT_SETTINGS = { brandName: "TuMejorWeb", iconUrl: "assets/icono.png", bgUrl: "assets/fondo.png", bgPosition: "center", bgSize: "cover" };
+        let adminUnlocked = false, failedAttempts = 0, lockUntil = 0;
+
+        async function sha256Hex(text) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
         }
-<!-- ... existing code ... -->
+        function loadSystemSettings() {
+            try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SYS_KEY) || "{}")) }; }
+            catch { return { ...DEFAULT_SETTINGS }; }
+        }
+        async function loadRepoConfigFallback() {
+            if (localStorage.getItem(SYS_KEY)) return loadSystemSettings();
+            try {
+                const res = await fetch("assets/config.json", { cache: "no-store" });
+                if (!res.ok) return DEFAULT_SETTINGS;
+                return { ...DEFAULT_SETTINGS, ...(await res.json()) };
+            } catch { return DEFAULT_SETTINGS; }
+        }
+        function applySystemSettings(cfg) {
+            const brandEl = document.getElementById("site-brand-name");
+            if (brandEl) brandEl.textContent = cfg.brandName || DEFAULT_SETTINGS.brandName;
+            const iconPath = (cfg.iconUrl || DEFAULT_SETTINGS.iconUrl).trim();
+            const logoImg = document.getElementById("nav-logo-img");
+            const fav = document.getElementById("dynamic-favicon");
+            if (logoImg) logoImg.src = iconPath;
+            if (fav) fav.href = iconPath;
+            const banner = document.getElementById("hero-banner");
+            if (banner) {
+                const fallback = "radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.25), transparent 45%), radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.20), transparent 45%), linear-gradient(135deg, #0b1120 0%, #111827 50%, #0f172a 100%)";
+                const bg = (cfg.bgUrl || "").trim();
+                banner.style.backgroundImage = bg ? `url("${bg.replace(/"/g, "")}"), ${fallback}` : fallback;
+                banner.style.backgroundPosition = cfg.bgPosition || "center";
+                banner.style.backgroundSize = cfg.bgSize || "cover";
+            }
+            document.getElementById("cfg-brand").value = cfg.brandName || "";
+            document.getElementById("cfg-icon-url").value = cfg.iconUrl || "";
+            document.getElementById("cfg-bg-url").value = cfg.bgUrl || "";
+            document.getElementById("cfg-bg-pos").value = cfg.bgPosition || "center";
+            document.getElementById("cfg-bg-size").value = cfg.bgSize || "cover";
+        }
+        function openAdminGate() {
+            if (adminUnlocked) return switchSection("ajustes");
+            document.getElementById("admin-gate-error").classList.add("hidden");
+            document.getElementById("admin-pin-input").value = "";
+            document.getElementById("admin-gate-modal").classList.remove("hidden");
+            document.getElementById("admin-pin-input").focus();
+        }
+        function closeAdminGate() { document.getElementById("admin-gate-modal").classList.add("hidden"); }
+        async function verifyAdminPin(event) {
+            event.preventDefault();
+            const err = document.getElementById("admin-gate-error");
+            if (Date.now() < lockUntil) {
+                err.textContent = `Bloqueado. Espera ${Math.ceil((lockUntil - Date.now()) / 1000)}s.`;
+                return err.classList.remove("hidden");
+            }
+            const pin = document.getElementById("admin-pin-input").value;
+            let stored = localStorage.getItem(PIN_HASH_KEY);
+            if (!stored) { stored = await sha256Hex(DEFAULT_PIN); localStorage.setItem(PIN_HASH_KEY, stored); }
+            if ((await sha256Hex(pin)) === stored) {
+                failedAttempts = 0; adminUnlocked = true; closeAdminGate(); switchSection("ajustes");
+            } else {
+                if (++failedAttempts >= 3) { lockUntil = Date.now() + 30000; failedAttempts = 0; }
+                err.textContent = "PIN incorrecto."; err.classList.remove("hidden");
+            }
+        }
+        function lockAdminSession() { adminUnlocked = false; switchSection("inicio"); }
+        async function saveSystemSettings() {
+            const cfg = {
+                brandName: (document.getElementById("cfg-brand").value || "").trim() || DEFAULT_SETTINGS.brandName,
+                iconUrl: (document.getElementById("cfg-icon-url").value || "").trim() || DEFAULT_SETTINGS.iconUrl,
+                bgUrl: (document.getElementById("cfg-bg-url").value || "").trim(),
+                bgPosition: document.getElementById("cfg-bg-pos").value || "center",
+                bgSize: document.getElementById("cfg-bg-size").value || "cover"
+            };
+            localStorage.setItem(SYS_KEY, JSON.stringify(cfg));
+            const newPin = document.getElementById("cfg-new-pin").value.trim();
+            if (newPin) {
+                if (newPin.length < 4) return showSettingsStatus("El PIN debe tener al menos 4 caracteres.", true);
+                localStorage.setItem(PIN_HASH_KEY, await sha256Hex(newPin));
+                document.getElementById("cfg-new-pin").value = "";
+            }
+            applySystemSettings(cfg);
+            showSettingsStatus("Ajustes guardados en el sistema.");
+        }
+        function resetSystemSettings() { localStorage.setItem(SYS_KEY, JSON.stringify(DEFAULT_SETTINGS)); applySystemSettings(DEFAULT_SETTINGS); showSettingsStatus("Ajustes restablecidos."); }
+        function exportSettingsJson() {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(loadSystemSettings(), null, 2)], { type: "application/json" }));
+            a.download = "tumejoreweb-ajustes.json"; a.click();
+        }
+        function importSettingsJson(e) {
+            const file = e.target.files?.[0]; if (!file) return;
+            const r = new FileReader();
+            r.onload = () => {
+                try {
+                    const merged = { ...DEFAULT_SETTINGS, ...JSON.parse(String(r.result || "{}")) };
+                    localStorage.setItem(SYS_KEY, JSON.stringify(merged)); applySystemSettings(merged); showSettingsStatus("JSON importado.");
+                } catch { showSettingsStatus("JSON no válido.", true); }
+            };
+            r.readAsText(file);
+        }
+        function showSettingsStatus(msg, isError = false) {
+            const el = document.getElementById("settings-status");
+            el.textContent = msg; el.className = `text-sm font-medium ${isError ? "text-red-400" : "text-emerald-400"}`; el.classList.remove("hidden");
+        }
+
+        // ==================== CONTACTO (v1.5.1+ versión en payload y plainText) ====================
+        const CONTACT_ENDPOINT_URL = "";
+        const contactOpenedAt = Date.now();
+        let contactLastSentAt = 0;
+
+        async function handleContactSubmit(event) {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const honeypot = (form.querySelector("#contact-website")?.value || "").trim();
+            const alias = (form.querySelector("#contact-alias")?.value || "").trim() || "Anónimo";
+            const message = (form.querySelector("#contact-message")?.value || "").trim();
+            const submitBtn = document.getElementById("contact-submit");
+            const feedback = document.getElementById("contact-feedback");
+            const showFeedback = (text, isError = false) => {
+                feedback.textContent = text;
+                feedback.className = `text-sm font-medium ${isError ? "text-red-400" : "text-emerald-400"}`;
+                feedback.classList.remove("hidden");
+            };
+            if (honeypot || (Date.now() - contactOpenedAt) < 2000) return showFeedback("No se pudo validar el envío.", true);
+            if (Date.now() - contactLastSentAt < 30000) return showFeedback("Espera unos segundos antes de enviar otro mensaje.", true);
+            if (!message) return showFeedback("Escribe un mensaje antes de enviar.", true);
+
+            const payload = { version: APP_CONFIG.version, releaseDate: APP_CONFIG.releaseDate, alias, message };
+            const plainText = `${APP_CONFIG.name} (${payload.version} · ${payload.releaseDate})\nApodo: ${payload.alias}\nMensaje: ${payload.message}`;
+
+            submitBtn.disabled = true; showFeedback("Enviando...");
+            try {
+                if (!CONTACT_ENDPOINT_URL) {
+                    feedback.dataset.plainText = plainText;
+                    showFeedback("Vista previa local en GitHub Pages: no se ha guardado ni enviado ningún mensaje.");
+                    form.reset(); contactLastSentAt = Date.now(); return;
+                }
+                const res = await fetch(CONTACT_ENDPOINT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ ...payload, plainText })
+                });
+                if (!res.ok) throw new Error();
+                showFeedback("Mensaje enviado."); form.reset(); contactLastSentAt = Date.now();
+            } catch { showFeedback("No se ha podido enviar en este momento.", true); }
+            finally { submitBtn.disabled = false; }
+        }
+
+        // ==================== SELECTOR DE JUEGOS ====================
+        let activeGameTab = "mines";
+        function switchGameTab(tab) {
+            activeGameTab = tab;
+            ["mines", "block", "merge"].forEach(id => {
+                document.getElementById(`game-${id}`)?.classList.toggle("hidden", id !== tab);
+                document.getElementById(`tab-${id}`)?.classList.toggle("active", id === tab);
+            });
+            if (tab !== "mines") stopClock(false);
+            if (tab === "block" && !blockBoard.length) initBlockGame();
+            if (tab === "merge" && !mergeStarted) initMergeGame();
+        }
+
+        // ==================== 2A. BUSCAMINAS ====================
+        let elapsedSec = 0, holdSec = 0, tickId = null, rSeq = 0, lSeq = 0;
+        const RECORDS_STORAGE_KEY = "tumejoreweb_minesweeper_records_v1";
+        const RECORD_SALT = "tmw-ms-v1";
+        const DIFFS = { easy: { rows: 9, cols: 9, mines: 10, label: "Fácil" }, medium: { rows: 16, cols: 16, mines: 40, label: "Medio" }, hard: { rows: 16, cols: 30, mines: 99, label: "Difícil" } };
+        let currentDiff = "easy", grid = [], gameStarted = false, gameOver = false, flagMode = false, movesCount = 0;
+
+        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+        function loadAllRecords() {
+            try { const p = JSON.parse(localStorage.getItem(RECORDS_STORAGE_KEY) || "{}"); return { easy: p.easy || [], medium: p.medium || [], hard: p.hard || [] }; }
+            catch { return { easy: [], medium: [], hard: [] }; }
+        }
+        function saveAllRecords(d) { try { localStorage.setItem(RECORDS_STORAGE_KEY, JSON.stringify(d)); } catch {} }
+        async function computeRecordRef(diff, timeSec, moves, player) {
+            const hex = await sha256Hex(`${RECORD_SALT}|${diff}|${timeSec}|${moves}|${player}`);
+            return `VER-${hex.slice(0,4).toUpperCase()}-${hex.slice(4,8).toUpperCase()}`;
+        }
+        async function recordVictory(diff, timeSec, moves) {
+            const player = ((prompt("¡Victoria! Introduce tu apodo para el Top 10:", "Jugador") || "Jugador").trim().slice(0, 20)) || "Jugador";
+            const ref = await computeRecordRef(diff, timeSec, moves, player);
+            const all = loadAllRecords();
+            all[diff].push({ player, time: timeSec, moves, ref });
+            all[diff].sort((a, b) => a.time - b.time || a.moves - b.moves);
+            all[diff] = all[diff].slice(0, 10); saveAllRecords(all); renderRecordsTable();
+        }
+        async function copyRecordRef(ref) {
+            try { await navigator.clipboard.writeText(ref); alert(`Referencia copiada: ${ref}`); }
+            catch { alert(`Referencia: ${ref}`); }
+        }
+        function renderRecordsTable() {
+            const tbody = document.getElementById("records-tbody");
+            const list = loadAllRecords()[currentDiff] || [];
+            if (!list.length) { tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500">Aún no hay récords en ${DIFFS[currentDiff].label}.</td></tr>`; return; }
+            tbody.innerHTML = list.map((r, i) => `<tr><td class="py-2 pr-2 font-mono-digital text-slate-400">${i+1}</td><td class="py-2 px-2 font-semibold text-white">${escapeHtml(r.player)}</td><td class="py-2 px-2 font-mono-digital text-emerald-400">${Number(r.time)}s</td><td class="py-2 px-2 font-mono-digital">${Number(r.moves)}</td><td class="py-2 px-2 font-mono-digital text-xs text-blue-300"><button type="button" onclick="copyRecordRef('${escapeHtml(r.ref)}')" class="underline decoration-dotted hover:text-blue-200 cursor-pointer">${escapeHtml(r.ref)}</button></td><td class="py-2 pl-2 text-right text-emerald-400">✓ Local</td></tr>`).join("");
+        }
+        function clearCurrentDifficultyRecords() { const all = loadAllRecords(); all[currentDiff] = []; saveAllRecords(all); renderRecordsTable(); }
+        async function openVerifyModal() {
+            const refInput = (prompt("Pega la referencia (ej. VER-1A2B-3C4D):") || "").trim().toUpperCase();
+            if (!refInput) return;
+            const all = loadAllRecords();
+            for (const diff of Object.keys(DIFFS)) for (const rec of all[diff]) {
+                if (rec.ref === refInput && (await computeRecordRef(diff, rec.time, rec.moves, rec.player)) === refInput) {
+                    return alert(`Válida: ${rec.player} · ${DIFFS[diff].label} · ${rec.time}s · ${rec.moves} movs.`);
+                }
+            }
+            alert("No coincide con ningún récord guardado en este navegador.");
+        }
+        function syncClock() { const el = document.getElementById("timer"); if (el) el.textContent = String(Math.min(999, elapsedSec)).padStart(3, "0"); }
+        function runClock() {
+            if (tickId) return;
+            tickId = setInterval(() => { if (holdSec > 0) { holdSec -= 1; return; } elapsedSec += 1; syncClock(); }, 1000);
+        }
+        function stopClock(reset = false) { clearInterval(tickId); tickId = null; if (reset) { elapsedSec = 0; holdSec = 0; rSeq = 0; lSeq = 0; syncClock(); } }
+        function onMineClick(isMine, button) {
+            if (!isMine) { rSeq = 0; lSeq = 0; return; }
+            if (button === 2) { rSeq = Math.min(3, rSeq + 1); return; }
+            if (button === 0 && rSeq === 3 && ++lSeq === 3) {
+                rSeq = 0; lSeq = 0; holdSec += 180; runClock();
+                const banner = document.getElementById("status-banner");
+                if (banner) { banner.textContent = `¡Enhorabuena! Código encontrado: +3 min de pausa (total: ${Math.ceil(holdSec / 60)} min).`; banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"; banner.classList.remove("hidden"); }
+                alert("¡Enhorabuena por descubrir el código! Tienes 3 minutos de pausa; luego el tiempo volverá a contar.");
+            } else if (button === 0) { rSeq = 0; lSeq = 0; }
+        }
+        function setDifficulty(diff) {
+            currentDiff = diff;
+            document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(`btn-${diff}`)?.classList.add("active");
+            document.getElementById("records-diff-label").textContent = DIFFS[diff].label; initGame();
+        }
+        function toggleFlagMode() {
+            flagMode = !flagMode;
+            document.getElementById("flag-mode-btn")?.classList.toggle("active", flagMode);
+            document.getElementById("flag-mode-icon").textContent = flagMode ? "🚩" : "⛏️";
+            document.getElementById("flag-mode-text").textContent = flagMode ? "Modo: Bandera" : "Modo: Descubrir";
+        }
+        function initGame() {
+            const { rows, cols, mines } = DIFFS[currentDiff];
+            stopClock(true); gameStarted = false; gameOver = false; movesCount = 0;
+            document.getElementById("reset-btn").textContent = "🙂";
+            document.getElementById("status-banner")?.classList.add("hidden");
+            grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => ({ r, c, mine: false, revealed: false, flagged: false, adj: 0 })));
+            let placed = 0;
+            while (placed < mines) { const r = Math.floor(Math.random() * rows), c = Math.floor(Math.random() * cols); if (!grid[r][c].mine) { grid[r][c].mine = true; placed += 1; } }
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                if (grid[r][c].mine) continue;
+                let count = 0;
+                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r+dr, nc = c+dc; if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc].mine) count += 1; }
+                grid[r][c].adj = count;
+            }
+            updateMineCounter(); renderBoard(); renderRecordsTable();
+        }
+        function updateMineCounter() {
+            let flags = 0; grid.forEach(row => row.forEach(cell => { if (cell.flagged) flags += 1; }));
+            const left = Math.max(-99, DIFFS[currentDiff].mines - flags);
+            document.getElementById("mine-counter").textContent = (left < 0 ? "-" : "") + String(Math.abs(left)).padStart(3, "0");
+        }
+        function renderBoard() {
+            const { rows, cols } = DIFFS[currentDiff];
+            const board = document.getElementById("board");
+            board.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`; board.innerHTML = "";
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                const cell = grid[r][c], btn = document.createElement("button");
+                btn.type = "button"; btn.className = "cell " + (cell.revealed ? "cell-revealed" : "cell-hidden");
+                if (cell.revealed) { if (cell.mine) { btn.textContent = "💣"; btn.classList.add("cell-mine-hit"); } else if (cell.adj > 0) { btn.textContent = cell.adj; btn.classList.add(`num-${cell.adj}`); } }
+                else if (cell.flagged) btn.textContent = "🚩";
+                btn.addEventListener("mousedown", (e) => { if (e.button === 2) onMineClick(cell.mine, 2); });
+                btn.addEventListener("contextmenu", (e) => { e.preventDefault(); if (gameOver || cell.revealed) return; cell.flagged = !cell.flagged; updateMineCounter(); renderBoard(); });
+                btn.addEventListener("click", () => {
+                    onMineClick(cell.mine, 0); if (gameOver) return;
+                    if (flagMode) { if (!cell.revealed) { cell.flagged = !cell.flagged; updateMineCounter(); renderBoard(); } return; }
+                    if (cell.flagged || cell.revealed) return;
+                    if (!gameStarted) { gameStarted = true; runClock(); }
+                    movesCount += 1; revealCell(r, c); checkWin();
+                });
+                board.appendChild(btn);
+            }
+        }
+        function revealCell(r, c) {
+            const { rows, cols } = DIFFS[currentDiff], cell = grid[r][c];
+            if (cell.revealed || cell.flagged) return; cell.revealed = true;
+            if (cell.mine) {
+                gameOver = true; stopClock(false); document.getElementById("reset-btn").textContent = "😵";
+                grid.forEach(row => row.forEach(item => { if (item.mine) item.revealed = true; })); renderBoard();
+                const banner = document.getElementById("status-banner");
+                banner.textContent = "¡Boom! Has pisado una mina."; banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-red-500/20 text-red-300 border border-red-500/40"; banner.classList.remove("hidden"); return;
+            }
+            if (cell.adj === 0) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r+dr, nc = c+dc; if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) revealCell(nr, nc); }
+            renderBoard();
+        }
+        async function checkWin() {
+            if (gameOver) return;
+            const { rows, cols, mines } = DIFFS[currentDiff];
+            let revealedSafe = 0; grid.forEach(row => row.forEach(cell => { if (!cell.mine && cell.revealed) revealedSafe += 1; }));
+            if (revealedSafe === rows * cols - mines) {
+                gameOver = true; stopClock(false); const finalTime = elapsedSec, finalMoves = movesCount;
+                document.getElementById("reset-btn").textContent = "😎";
+                const banner = document.getElementById("status-banner");
+                banner.textContent = `¡Victoria! Tiempo: ${finalTime}s · Movimientos: ${finalMoves}.`; banner.className = "w-full max-w-lg text-center px-4 py-2.5 rounded-xl font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"; banner.classList.remove("hidden");
+                await recordVictory(currentDiff, finalTime, finalMoves);
+            }
+        }
+
+        // ==================== 2B. BLOCK BLAST HOCKEY ====================
+        const BLOCK_SHAPES = [
+            { m: [[1]], color: "#38bdf8" },
+            { m: [[1,1]], color: "#2563eb" },
+            { m: [[1],[1]], color: "#2563eb" },
+            { m: [[1,1,1]], color: "#10b981" },
+            { m: [[1,1],[1,1]], color: "#f59e0b" },
+            { m: [[1,0],[1,1]], color: "#ef4444" },
+            { m: [[1,1,0],[0,1,1]], color: "#a855f7" }
+        ];
+        let blockBoard = [], blockTray = [], selectedPieceIdx = 0, blockScore = 0;
+        const BLOCK_BEST_KEY = "tmw_block_best_v1";
+
+        function initBlockGame() {
+            blockBoard = Array.from({ length: 8 }, () => Array(8).fill(null));
+            blockScore = 0; selectedPieceIdx = 0;
+            document.getElementById("block-status")?.classList.add("hidden");
+            spawnBlockTray(); renderBlockGame();
+        }
+        function spawnBlockTray() {
+            blockTray = Array.from({ length: 3 }, () => BLOCK_SHAPES[Math.floor(Math.random() * BLOCK_SHAPES.length)]);
+            selectedPieceIdx = 0;
+        }
+        function canPlaceBlock(shape, r0, c0) {
+            for (let r = 0; r < shape.m.length; r++) for (let c = 0; c < shape.m[r].length; c++) {
+                if (!shape.m[r][c]) continue;
+                const nr = r0 + r, nc = c0 + c;
+                if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8 || blockBoard[nr][nc]) return false;
+            }
+            return true;
+        }
+        function placeBlockAt(r0, c0) {
+            const piece = blockTray[selectedPieceIdx];
+            if (!piece || !canPlaceBlock(piece, r0, c0)) return;
+            let cellsPlaced = 0;
+            for (let r = 0; r < piece.m.length; r++) for (let c = 0; c < piece.m[r].length; c++) {
+                if (piece.m[r][c]) { blockBoard[r0 + r][c0 + c] = piece.color; cellsPlaced += 1; }
+            }
+            blockTray[selectedPieceIdx] = null;
+            blockScore += cellsPlaced * 10;
+
+            const fullRows = [], fullCols = [];
+            for (let r = 0; r < 8; r++) if (blockBoard[r].every(Boolean)) fullRows.push(r);
+            for (let c = 0; c < 8; c++) if (blockBoard.every(row => row[c])) fullCols.push(c);
+            fullRows.forEach(r => blockBoard[r].fill(null));
+            fullCols.forEach(c => { for (let r = 0; r < 8; r++) blockBoard[r][c] = null; });
+            const lines = fullRows.length + fullCols.length;
+            if (lines > 0) blockScore += lines * 80 * lines;
+
+            const best = Math.max(Number(localStorage.getItem(BLOCK_BEST_KEY) || 0), blockScore);
+            localStorage.setItem(BLOCK_BEST_KEY, String(best));
+
+            if (blockTray.every(p => p === null)) spawnBlockTray();
+            else { const nextIdx = blockTray.findIndex(Boolean); if (nextIdx !== -1) selectedPieceIdx = nextIdx; }
+
+            const remaining = blockTray.filter(Boolean);
+            const anyMove = remaining.some(p => {
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (canPlaceBlock(p, r, c)) return true;
+                return false;
+            });
+            const statusEl = document.getElementById("block-status");
+            if (!anyMove && remaining.length) {
+                statusEl.textContent = `¡Sin hueco! Puntuación final: ${blockScore}`; statusEl.classList.remove("hidden");
+            } else statusEl.classList.add("hidden");
+            renderBlockGame();
+        }
+        function renderBlockGame() {
+            document.getElementById("block-score").textContent = String(blockScore);
+            document.getElementById("block-best").textContent = localStorage.getItem(BLOCK_BEST_KEY) || "0";
+            const gridEl = document.getElementById("block-grid"); gridEl.innerHTML = "";
+            const activePiece = blockTray[selectedPieceIdx];
+            for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                const cell = document.createElement("button"); cell.type = "button"; cell.className = "rink-cell";
+                if (blockBoard[r][c]) cell.style.backgroundColor = blockBoard[r][c];
+                cell.addEventListener("mouseenter", () => {
+                    if (!activePiece) return;
+                    const ok = canPlaceBlock(activePiece, r, c);
+                    for (let dr = 0; dr < activePiece.m.length; dr++) for (let dc = 0; dc < activePiece.m[dr].length; dc++) {
+                        if (!activePiece.m[dr][dc]) continue;
+                        const idx = (r + dr) * 8 + (c + dc);
+                        if (gridEl.children[idx]) gridEl.children[idx].classList.add(ok ? "preview-ok" : "preview-no");
+                    }
+                });
+                cell.addEventListener("mouseleave", () => Array.from(gridEl.children).forEach(el => el.classList.remove("preview-ok", "preview-no")));
+                cell.addEventListener("click", () => placeBlockAt(r, c));
+                gridEl.appendChild(cell);
+            }
+            const trayEl = document.getElementById("block-tray"); trayEl.innerHTML = "";
+            blockTray.forEach((p, idx) => {
+                const card = document.createElement("button"); card.type = "button";
+                card.className = "piece-card flex items-center justify-center min-h-[76px] " + (idx === selectedPieceIdx && p ? "selected" : "");
+                if (!p) { card.innerHTML = `<span class="text-xs text-slate-600">Usada</span>`; return trayEl.appendChild(card); }
+                const mini = document.createElement("div");
+                mini.style.display = "grid"; mini.style.gridTemplateColumns = `repeat(${p.m[0].length}, 14px)`; mini.style.gap = "2px";
+                p.m.forEach(row => row.forEach(v => {
+                    const d = document.createElement("div"); d.style.width = "14px"; d.style.height = "14px"; d.style.borderRadius = "3px";
+                    d.style.background = v ? p.color : "transparent"; mini.appendChild(d);
+                }));
+                card.appendChild(mini); card.addEventListener("click", () => { selectedPieceIdx = idx; renderBlockGame(); });
+                trayEl.appendChild(card);
+            });
+        }
+
+        // ==================== 2C. HOCKEY MERGE (SUIKA) ====================
+        const MERGE_ITEMS = [
+            { r: 14, emoji: "⚫", pts: 2 }, { r: 19, emoji: "⚪", pts: 4 }, { r: 24, emoji: "🔵", pts: 8 },
+            { r: 29, emoji: "🧤", pts: 16 }, { r: 34, emoji: "⛑️", pts: 32 }, { r: 39, emoji: "🛼", pts: 64 },
+            { r: 44, emoji: "🏒", pts: 128 }, { r: 50, emoji: "🥅", pts: 256 }, { r: 58, emoji: "🏆", pts: 512 }
+        ];
+        const MERGE_BEST_KEY = "tmw_merge_best_v1";
+        let mergeStarted = false, mergeBalls = [], mergeScore = 0, mergeDropX = 180, mergeNextTier = 0, mergeCooldown = 0, mergeOver = false, mergeRaf = null;
+
+        function initMergeGame() {
+            mergeStarted = true; mergeBalls = []; mergeScore = 0; mergeNextTier = 0; mergeCooldown = 0; mergeOver = false;
+            document.getElementById("merge-status")?.classList.add("hidden");
+            document.getElementById("merge-score").textContent = "0";
+            document.getElementById("merge-best").textContent = localStorage.getItem(MERGE_BEST_KEY) || "0";
+            const canvas = document.getElementById("merge-canvas");
+            const updateX = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches?.[0]?.clientX ?? e.clientX;
+                mergeDropX = Math.max(32, Math.min(canvas.width - 32, ((clientX - rect.left) / rect.width) * canvas.width));
+            };
+            canvas.onpointermove = updateX;
+            canvas.onpointerdown = (e) => {
+                updateX(e);
+                if (mergeOver || mergeCooldown > 0) return;
+                const item = MERGE_ITEMS[mergeNextTier];
+                mergeBalls.push({ x: mergeDropX, y: 54, vx: 0, vy: 1.5, tier: mergeNextTier, r: item.r });
+                mergeNextTier = Math.floor(Math.random() * 3); mergeCooldown = 26;
+            };
+            if (mergeRaf) cancelAnimationFrame(mergeRaf);
+            mergeLoop();
+        }
+        function mergeLoop() {
+            const canvas = document.getElementById("merge-canvas"); if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            if (!mergeOver) {
+                if (mergeCooldown > 0) mergeCooldown -= 1;
+                for (let i = 0; i < mergeBalls.length; i++) {
+                    const b = mergeBalls[i]; b.vy += 0.34; b.x += b.vx; b.y += b.vy; b.vx *= 0.99;
+                    if (b.x - b.r < 8) { b.x = 8 + b.r; b.vx *= -0.5; }
+                    if (b.x + b.r > canvas.width - 8) { b.x = canvas.width - 8 - b.r; b.vx *= -0.5; }
+                    if (b.y + b.r > canvas.height - 8) { b.y = canvas.height - 8 - b.r; b.vy *= -0.35; }
+                }
+                for (let i = 0; i < mergeBalls.length; i++) for (let j = i + 1; j < mergeBalls.length; j++) {
+                    const a = mergeBalls[i], b = mergeBalls[j]; if (!a || !b) continue;
+                    const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minDist = a.r + b.r;
+                    if (dist < minDist && dist > 0.001) {
+                        if (a.tier === b.tier && a.tier < MERGE_ITEMS.length - 1) {
+                            const nextTier = a.tier + 1, item = MERGE_ITEMS[nextTier];
+                            mergeBalls[i] = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: 0, vy: -1, tier: nextTier, r: item.r };
+                            mergeBalls.splice(j, 1); j -= 1;
+                            mergeScore += item.pts; document.getElementById("merge-score").textContent = String(mergeScore);
+                            const best = Math.max(Number(localStorage.getItem(MERGE_BEST_KEY) || 0), mergeScore);
+                            localStorage.setItem(MERGE_BEST_KEY, String(best));
+                            document.getElementById("merge-best").textContent = String(best);
+                        } else {
+                            const nx = dx / dist, ny = dy / dist, overlap = (minDist - dist) * 0.5;
+                            a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
+                        }
+                    }
+                }
+                if (mergeBalls.some(b => b.vy > -1 && b.y - b.r < 92 && Math.abs(b.vy) < 1.8)) {
+                    mergeOver = true;
+                    const st = document.getElementById("merge-status");
+                    st.textContent = `¡Pista llena! Puntuación final: ${mergeScore}`; st.classList.remove("hidden");
+                }
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = "rgba(239, 68, 68, 0.55)"; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(8, 96); ctx.lineTo(canvas.width - 8, 96); ctx.stroke(); ctx.setLineDash([]);
+            if (!mergeOver) {
+                const nextItem = MERGE_ITEMS[mergeNextTier];
+                ctx.font = `${nextItem.r * 1.35}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(nextItem.emoji, mergeDropX, 46);
+            }
+            mergeBalls.forEach(b => {
+                const item = MERGE_ITEMS[b.tier];
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(30, 58, 138, 0.55)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#60a5fa"; ctx.stroke();
+                ctx.font = `${b.r * 1.25}px Inter, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(item.emoji, b.x, b.y + 1);
+            });
+            mergeRaf = requestAnimationFrame(mergeLoop);
+        }
+
+        // ==================== NAVEGACIÓN & LOGO ====================
+        function switchSection(sectionId) {
+            if (sectionId === "ajustes" && !adminUnlocked) return openAdminGate();
+            document.querySelectorAll(".page-section").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`section-${sectionId}`)?.classList.remove("hidden");
+            document.querySelectorAll(".nav-link").forEach(btn => btn.classList.toggle("active", btn.dataset.section === sectionId));
+            if (sectionId !== "juegos") stopClock(false);
+        }
+        function toggleMobileMenu() { document.getElementById("mobile-menu")?.classList.toggle("hidden"); }
+        function openChangelogModal() { document.getElementById("changelog-modal")?.classList.remove("hidden"); }
+        function closeChangelogModal() { document.getElementById("changelog-modal")?.classList.add("hidden"); }
+        function handleLogoError() {
+            const c = document.getElementById("nav-logo-container");
+            if (c) c.innerHTML = `<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+        }
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            const cfg = await loadRepoConfigFallback();
+            applySystemSettings(cfg);
+            initGame();
+            renderRecordsTable();
+        });
+    </script>
+</body>
+</html>
